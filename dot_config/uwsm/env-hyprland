@@ -1,0 +1,6 @@
+# Environment for the Hyprland session only (uwsm reads this at login; Plasma
+# never sees it). Changes need a log out / log in.
+
+# Qt apps (Dolphin, Kate, …) use KDE's theme plugin like they do in Plasma:
+# same colour scheme, style and icons. Swap for qt6ct once Plasma is removed.
+export QT_QPA_PLATFORMTHEME=kde
