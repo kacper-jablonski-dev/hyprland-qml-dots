@@ -11,7 +11,11 @@ Column {
     spacing: 8
 
     property string message: ""
-    onVisibleChanged: if (visible) { title.text = ""; time.text = ""; message = ""; title.forceActiveFocus() }
+    onVisibleChanged: if (visible) {
+        title.text = ""; time.text = ""; message = ""
+        // Focus after the bar has been given the keyboard
+        Qt.callLater(() => title.forceActiveFocus())
+    }
 
     readonly property bool timeOk: time.text === "" || /^([01]?\d|2[0-3]):[0-5]\d$/.test(time.text)
     readonly property var durations: [30, 60, 90, 120]

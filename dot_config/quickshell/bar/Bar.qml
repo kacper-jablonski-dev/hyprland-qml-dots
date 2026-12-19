@@ -16,6 +16,11 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "shell-bar"   // Hyprland blurs this layer (hyprland.lua)
 
+    // The bar never takes the keyboard, except while a popup of it has a text
+    // field open (the calendar's add-event form): then it takes it exclusively.
+    property bool wantsKeyboard: false
+    WlrLayershell.keyboardFocus: wantsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
     Item {
         anchors { fill: parent; margins: 4; leftMargin: 12; rightMargin: 12 }
 
@@ -35,7 +40,7 @@ PanelWindow {
             spacing: 10
             Tray {}
             Connectivity {}
-            Clock {}
+            Clock { barWindow: bar }
         }
     }
 }

@@ -7,6 +7,7 @@ import "../calendar"
 // Click: month calendar below the clock.
 Pill {
     id: clockPill
+    required property var barWindow
     padding: 15
     clickable: true
     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -46,5 +47,11 @@ Pill {
         id: calendar
         anchorItem: clockPill
         visible: false
+    }
+    // Keyboard for the add-event form
+    Binding {
+        target: clockPill.barWindow
+        property: "wantsKeyboard"
+        value: calendar.visible && calendar.formOpen
     }
 }
