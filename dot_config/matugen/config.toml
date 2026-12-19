@@ -1,0 +1,16 @@
+# matugen: colours from the wallpaper. Run by ~/.local/bin/wallpaper.
+[config]
+
+[templates.quickshell]
+input_path  = '~/.config/matugen/templates/quickshell-theme.js'
+output_path = '~/.config/quickshell/theme.js'
+
+[templates.hyprland]
+input_path  = '~/.config/matugen/templates/hyprland-colors.lua'
+output_path = '~/.config/hypr/colors.lua'
+post_hook   = 'hyprctl reload >/dev/null'
+
+[templates.kitty]
+input_path  = '~/.config/matugen/templates/kitty-colors.conf'
+output_path = '~/.config/kitty/colors.conf'
+post_hook   = 'pkill -USR1 -x kitty || true'

@@ -1,6 +1,7 @@
 //@ pragma UseQApplication
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "bar"
 import "wallpaper"
 
@@ -13,5 +14,16 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         Bar {}
+    }
+
+    // matugen rewrites theme.js on a wallpaper change. Quickshell doesn't watch
+    // JS imports, so reload the shell when it changes.
+    FileView {
+        path: Quickshell.shellPath("theme.js")
+        watchChanges: true
+        onFileChanged: {
+            Quickshell.inhibitReloadPopup()
+            Quickshell.reload(false)
+        }
     }
 }

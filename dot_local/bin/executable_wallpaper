@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# wallpaper FILE   set the wallpaper (Quickshell picks it up at once)
-# wallpaper        print the current one
+# wallpaper FILE [N]  set the wallpaper and recolour Quickshell, Hyprland and kitty
+#                     N = which source colour matugen uses (0 = most dominant .. 4)
+# wallpaper           print the current one
 set -euo pipefail
 state="$HOME/.local/state/wallpaper"
 
@@ -10,6 +11,11 @@ if [ $# -eq 0 ]; then
 fi
 
 file=$(realpath -- "$1")
+index="${2:-0}"
 [ -f "$file" ] || { echo "not a file: $1" >&2; exit 1; }
+
+# Picture first: Quickshell watches this file and cross-fades
 printf '%s\n' "$file" > "$state.tmp" && mv "$state.tmp" "$state"
-# Later: matugen image "$file" (colours for Hyprland, Quickshell, kitty, GTK)
+
+# Then colours (templates and hooks: ~/.config/matugen/config.toml)
+matugen image "$file" --mode dark --source-color-index "$index" --quiet

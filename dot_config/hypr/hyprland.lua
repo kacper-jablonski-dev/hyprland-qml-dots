@@ -95,6 +95,21 @@ hl.env("HYPRCURSOR_SIZE", "24")
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Border colours from the wallpaper: matugen writes colors.lua (see
+-- ~/.config/matugen). loadfile, not require, so a reload reads the new file.
+local wal = {
+    active_border   = "rgba(33ccffee)",
+    active_border2  = "rgba(00ff99ee)",
+    inactive_border = "rgba(595959aa)",
+}
+do
+    local chunk = loadfile(os.getenv("HOME") .. "/.config/hypr/colors.lua")
+    local ok, c = pcall(chunk or function() return nil end)
+    if ok and type(c) == "table" then
+        for k, v in pairs(c) do wal[k] = v end
+    end
+end
+
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
@@ -104,8 +119,8 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            active_border   = { colors = { wal.active_border, wal.active_border2 }, angle = 45 },
+            inactive_border = wal.inactive_border,
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
