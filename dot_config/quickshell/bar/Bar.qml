@@ -12,8 +12,10 @@ PanelWindow {
     screen: modelData
 
     anchors { top: true; left: true; right: true }
-    implicitHeight: 40
-    exclusiveZone: 40
+    // Pills 10 px from the top edge and (with Hyprland's gaps_out 10) 10 px
+    // above the windows: the same spacing as between two windows
+    implicitHeight: 44
+    exclusiveZone: 44
     color: "transparent"
     WlrLayershell.namespace: "shell-bar"   // Hyprland blurs this layer (hyprland.lua)
 
@@ -22,7 +24,7 @@ PanelWindow {
     IdleInhibitor { window: bar; enabled: Svc.Dashboard.caffeine }
 
     Item {
-        anchors { fill: parent; margins: 4; leftMargin: 12; rightMargin: 12 }
+        anchors { fill: parent; topMargin: 10; bottomMargin: 0; leftMargin: 12; rightMargin: 12 }
 
         Workspaces {
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
