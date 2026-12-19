@@ -19,7 +19,7 @@ import "./components"
 // picker fades away and, on a layer under the windows, the card lifts and the
 // blurred wallpaper comes into focus from it.
 //
-// Keys:   ← →  wallpaper · ↑ ↓  colour scheme · Enter  apply (wallpaper script: picture + matugen)
+// Keys:   ← →  wallpaper · ↑ ↓ or Tab / Shift+Tab  colour scheme · Enter  apply (wallpaper script: picture + matugen)
 //         Esc  close without changes · typing  search
 // Mouse:  click a card to select it and the selected one to apply · wheel
 //         scrolls · click a scheme or a colour filter · click outside to close

@@ -66,6 +66,8 @@ Rectangle {
                 case Qt.Key_Right:  root.moved(1);        break
                 case Qt.Key_Up:     root.schemeMoved(-1); break
                 case Qt.Key_Down:   root.schemeMoved(1);  break
+                case Qt.Key_Tab:     root.schemeMoved(1);  break
+                case Qt.Key_Backtab: root.schemeMoved(-1); break
                 case Qt.Key_Return:
                 case Qt.Key_Enter:  root.confirmed();     break
                 case Qt.Key_Escape: root.cancelled();     break

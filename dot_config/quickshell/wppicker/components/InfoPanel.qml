@@ -71,7 +71,7 @@ Rectangle {
                 font.features:  { "tnum": 1 }
             }
             Text {
-                text:           "Enter applies · Esc closes without changes"
+                text:           "Tab colours · Enter applies · Esc closes"
                 color:          Qt.alpha(root.pc.fgMuted, 0.7)
                 font.family:    Theme.textFont
                 font.pixelSize: 13
