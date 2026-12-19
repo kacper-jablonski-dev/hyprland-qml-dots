@@ -20,6 +20,13 @@ ShellRoot {
     Popups {}
     VolumeOsd {}
 
+    // No "Config reloaded" popup after a successful reload (it piles up while
+    // editing and on every wallpaper change); the error popup stays.
+    Connections {
+        target: Quickshell
+        function onReloadCompleted() { Quickshell.inhibitReloadPopup() }
+    }
+
     // matugen rewrites theme.js on a wallpaper change. Quickshell doesn't watch
     // JS imports, so reload the shell when it changes.
     FileView {
