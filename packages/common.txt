@@ -6,7 +6,6 @@ hyprpolkitagent
 hyprshutdown
 quickshell
 kitty
-fuzzel
 wl-clipboard
 cliphist
 grim

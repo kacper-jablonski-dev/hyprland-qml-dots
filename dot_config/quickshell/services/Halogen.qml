@@ -6,8 +6,8 @@ import Quickshell.Hyprland
 
 // Halogen launcher state. The window itself (halogen/Halogen.qml) only exists
 // while `open` is true (LazyLoader in shell.qml), on the monitor that had focus.
-//   Super+D      → quickshell:halogen            (everything)
-//   Super+Alt+V  → quickshell:halogen-clipboard  (clipboard mode)
+//   Super+Space  → quickshell:halogen            (everything)
+//   Super+V      → quickshell:halogen-clipboard  (clipboard mode)
 //   qs ipc call halogen toggle|clipboard|close
 Singleton {
     id: root
