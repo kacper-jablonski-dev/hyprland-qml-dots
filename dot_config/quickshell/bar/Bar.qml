@@ -1,37 +1,41 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
-import ".."
+import Quickshell.Wayland
+import "../theme.js" as Theme
 
+// Floating pills over the wallpaper, like Juliuszjk's quickshell-dots:
+// workspaces left, window title centre, tray / connectivity / clock right.
 PanelWindow {
     id: bar
     required property var modelData
     screen: modelData
 
     anchors { top: true; left: true; right: true }
-    implicitHeight: Theme.barHeight
-    color: Theme.bg
+    implicitHeight: 40
+    exclusiveZone: 40
+    color: "transparent"
+    WlrLayershell.namespace: "shell-bar"   // Hyprland blurs this layer (hyprland.lua)
 
-    // Left: this monitor's workspaces
-    Workspaces {
-        anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-        screen: bar.screen
-    }
+    Item {
+        anchors { fill: parent; margins: 4; leftMargin: 12; rightMargin: 12 }
 
-    // Centre: focused window title (only on the monitor that has it)
-    WindowTitle {
-        anchors.centerIn: parent
-        width: Math.min(implicitWidth, bar.width * 0.4)
-        screen: bar.screen
-    }
+        Workspaces {
+            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+            screen: bar.screen
+        }
 
-    // Right: tray, volume, network, clock
-    RowLayout {
-        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-        spacing: 14
-        Tray { barWindow: bar }
-        Volume {}
-        Network {}
-        Clock {}
+        WindowTitle {
+            anchors.centerIn: parent
+            maxWidth: bar.width * 0.35
+            screen: bar.screen
+        }
+
+        Row {
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: 10
+            Tray {}
+            Connectivity {}
+            Clock {}
+        }
     }
 }

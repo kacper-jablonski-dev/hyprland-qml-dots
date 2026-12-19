@@ -399,3 +399,11 @@ local hostname = f and f:read("*l") or ""
 if f then f:close() end
 local host = hosts[hostname]
 if host then require("hosts." .. host) end
+
+-- Blur behind the Quickshell bar and other shell surfaces (namespace shell-*)
+hl.layer_rule({
+    name  = "blur-shell",
+    match = { namespace = "^shell-" },
+    blur  = true,
+    ignore_alpha = 0.3,
+})
