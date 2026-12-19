@@ -1,10 +1,13 @@
 import QtQuick
 import Quickshell
 import "../theme.js" as Theme
+import "../services" as Svc
 
-// Month calendar that drops down from the clock. Monday first, today in the
-// accent colour. Arrows or the mouse wheel change the month, the title jumps
-// back to today. Clicking outside closes it (grabFocus).
+// Month calendar that drops down from the clock, with Google Calendar events
+// (gcalcli). Monday first, today in the accent colour, dots under days with
+// events. Click a day to list its events; "+" adds one to that day.
+// Arrows or the mouse wheel change the month, the title jumps back to today.
+// Clicking outside closes it (grabFocus).
 PopupWindow {
     id: popup
     required property Item anchorItem
@@ -14,41 +17,55 @@ PopupWindow {
     anchor.gravity: Edges.Bottom
     anchor.margins.top: 8
     grabFocus: true
-    implicitWidth: 320
+    implicitWidth: 340
     implicitHeight: card.implicitHeight
     color: "transparent"
 
-    // Shown month (first day) and today
     property date today: new Date()
     property int year: today.getFullYear()
     property int month: today.getMonth()          // 0-11
+    property date selected: today
+    property bool formOpen: false
 
     function reset() {
         today = new Date()
         year = today.getFullYear()
         month = today.getMonth()
+        selected = today
+        formOpen = false
+        Svc.Calendar.ensure(year, month)
+        Svc.Calendar.fetch(year, month)            // fresh data on every open
     }
     function shift(delta) {
         const d = new Date(year, month + delta, 1)
         year = d.getFullYear()
         month = d.getMonth()
+        Svc.Calendar.ensure(year, month)
     }
+    function sameDay(a, b) { return a.toDateString() === b.toDateString() }
 
     // 42 cells (6 weeks) starting on the Monday on or before the 1st
     readonly property var cells: {
+        const _ = Svc.Calendar.months            // re-run when events arrive
         const first = new Date(year, month, 1)
-        const offset = (first.getDay() + 6) % 7      // Monday = 0
+        const offset = (first.getDay() + 6) % 7
         const out = []
         for (let i = 0; i < 42; i++) {
             const d = new Date(year, month, 1 - offset + i)
             out.push({
+                date: d,
                 day: d.getDate(),
                 inMonth: d.getMonth() === month,
-                isToday: d.toDateString() === today.toDateString(),
-                weekend: d.getDay() === 0 || d.getDay() === 6
+                isToday: sameDay(d, today),
+                weekend: d.getDay() === 0 || d.getDay() === 6,
+                count: d.getMonth() === month ? Svc.Calendar.eventsOn(d).length : 0
             })
         }
         return out
+    }
+    readonly property var dayEvents: {
+        const _ = Svc.Calendar.months
+        return Svc.Calendar.eventsOn(selected)
     }
 
     Rectangle {
@@ -85,20 +102,31 @@ PopupWindow {
                 }
             }
 
-            // Month header: title (click = today) and arrows
+            // Month header: title (click = today), loading mark, arrows
             Item {
                 width: parent.width
                 height: 32
-                Text {
+                Row {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Qt.formatDate(new Date(popup.year, popup.month, 1), "MMMM yyyy")
-                    font.family: Theme.textFont; font.pixelSize: 15; font.weight: 700
-                    color: titleMouse.containsMouse ? Theme.accent : Theme.fgMain
-                    MouseArea {
-                        id: titleMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: popup.reset()
+                    spacing: 8
+                    Text {
+                        text: Qt.formatDate(new Date(popup.year, popup.month, 1), "MMMM yyyy")
+                        font.family: Theme.textFont; font.pixelSize: 15; font.weight: 700
+                        color: titleMouse.containsMouse ? Theme.accent : Theme.fgMain
+                        MouseArea {
+                            id: titleMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: popup.reset()
+                        }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: Svc.Calendar.loading
+                        text: "\u{F0450}"                      // sync
+                        font.family: Theme.iconFont; font.pixelSize: 13
+                        color: Theme.fgMuted
+                        RotationAnimation on rotation { running: Svc.Calendar.loading; from: 0; to: 360; duration: 1000; loops: Animation.Infinite }
                     }
                 }
                 Row {
@@ -149,26 +177,149 @@ PopupWindow {
                 Repeater {
                     model: popup.cells
                     Item {
+                        id: cell
                         required property var modelData
+                        readonly property bool isSelected: popup.sameDay(modelData.date, popup.selected)
                         width: content.width / 7
-                        height: 36
+                        height: 38
                         Rectangle {
-                            anchors.centerIn: parent
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 1
                             width: 32; height: 32; radius: 16
-                            color: modelData.isToday ? Theme.accent : (dayMouse.containsMouse ? Theme.bgItem : "transparent")
+                            color: cell.modelData.isToday ? Theme.accent
+                                 : cell.isSelected ? Theme.bgItemHover
+                                 : (dayMouse.containsMouse ? Theme.bgItem : "transparent")
                         }
                         Text {
-                            anchors.centerIn: parent
-                            text: modelData.day
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 1; height: 32
+                            verticalAlignment: Text.AlignVCenter
+                            text: cell.modelData.day
                             font.family: Theme.textFont
                             font.pixelSize: 13
-                            font.weight: modelData.isToday ? 800 : 500
-                            color: modelData.isToday ? Theme.fgOnAccent
-                                 : modelData.weekend ? Theme.accentBlue : Theme.fgMain
-                            opacity: modelData.inMonth ? 1 : 0.35
+                            font.weight: cell.modelData.isToday ? 800 : 500
+                            color: cell.modelData.isToday ? Theme.fgOnAccent
+                                 : cell.modelData.weekend ? Theme.accentBlue : Theme.fgMain
+                            opacity: cell.modelData.inMonth ? 1 : 0.35
                         }
-                        MouseArea { id: dayMouse; anchors.fill: parent; hoverEnabled: true }
+                        // Up to three event dots
+                        Row {
+                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 1 }
+                            spacing: 2
+                            Repeater {
+                                model: Math.min(3, cell.modelData.count)
+                                Rectangle { width: 4; height: 4; radius: 2; color: Theme.accent }
+                            }
+                        }
+                        MouseArea {
+                            id: dayMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                popup.selected = cell.modelData.date
+                                popup.formOpen = false
+                                if (!cell.modelData.inMonth)
+                                    popup.shift(cell.modelData.date < new Date(popup.year, popup.month, 1) ? -1 : 1)
+                            }
+                        }
                     }
+                }
+            }
+
+            // Selected day: heading and "+"
+            Item {
+                width: parent.width
+                height: 28
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: popup.sameDay(popup.selected, popup.today) ? "Today" : Qt.formatDate(popup.selected, "dddd, d MMMM")
+                    font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
+                    color: Theme.fgMain
+                }
+                Rectangle {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    width: 28; height: 28; radius: 14
+                    color: plus.containsMouse ? Qt.alpha(Theme.accent, 0.28) : Qt.alpha(Theme.accent, 0.14)
+                    Text {
+                        anchors.centerIn: parent
+                        text: popup.formOpen ? "\u{F0156}" : "\u{F0415}"   // close / plus
+                        font.family: Theme.iconFont; font.pixelSize: 14
+                        color: Theme.accent
+                    }
+                    MouseArea {
+                        id: plus
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: popup.formOpen = !popup.formOpen
+                    }
+                }
+            }
+
+            AddEventForm {
+                width: parent.width
+                visible: popup.formOpen
+                day: popup.selected
+                onDone: popup.formOpen = false
+            }
+
+            // Events of the selected day
+            Column {
+                width: parent.width
+                spacing: 6
+                visible: !popup.formOpen
+
+                Text {
+                    visible: popup.dayEvents.length === 0
+                    text: Svc.Calendar.error !== "" ? "Calendar error: " + Svc.Calendar.error
+                         : Svc.Calendar.loading ? "Loading…" : "No events"
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.family: Theme.textFont; font.pixelSize: 12
+                    color: Svc.Calendar.error !== "" ? Theme.accentRed : Theme.fgMuted
+                }
+
+                Repeater {
+                    model: popup.dayEvents.slice(0, 6)
+                    Rectangle {
+                        required property var modelData
+                        width: parent.width
+                        height: ev.implicitHeight + 16
+                        radius: Theme.radiusInner
+                        color: Theme.bgItem
+                        Rectangle { x: 10; y: 10; width: 3; height: parent.height - 20; radius: 1.5; color: Theme.accent }
+                        Column {
+                            id: ev
+                            x: 22; y: 8
+                            width: parent.width - 32
+                            spacing: 1
+                            Text {
+                                text: modelData.allDay ? "All day" : modelData.start + " – " + modelData.end
+                                font.family: Theme.textFont; font.pixelSize: 11; font.weight: 600
+                                color: Theme.accent
+                            }
+                            Text {
+                                width: parent.width
+                                text: modelData.title
+                                elide: Text.ElideRight
+                                font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
+                                color: Theme.fgMain
+                            }
+                            Text {
+                                width: parent.width
+                                visible: modelData.location !== ""
+                                text: modelData.location
+                                elide: Text.ElideRight
+                                font.family: Theme.textFont; font.pixelSize: 11
+                                color: Theme.fgMuted
+                            }
+                        }
+                    }
+                }
+                Text {
+                    visible: popup.dayEvents.length > 6
+                    text: "+" + (popup.dayEvents.length - 6) + " more"
+                    font.family: Theme.textFont; font.pixelSize: 11
+                    color: Theme.fgMuted
                 }
             }
         }
