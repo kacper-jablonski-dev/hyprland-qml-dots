@@ -9,8 +9,10 @@ import "../services" as Svc
 // Halogen — the launcher (a Spotlight-style search card). Created on open by
 // shell.qml's LazyLoader on the focused monitor, destroyed on close, so every
 // open starts clean.
-// Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard ").
-// Tab / Shift+Tab cycle them, Backspace on an empty field goes back to All.
+// Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard "),
+// Emoji (/e  or "emoji "), Web (?). Tab / Shift+Tab cycle them, Backspace on an
+// empty field goes back to All. All also lists power actions and tools
+// ("System"), a few emoji and a web search row at the end.
 // Sums show at the top of All when the query has a digit ("=" in front forces
 // one: "=pi"), with a row that continues in KCalc.
 PanelWindow {
@@ -33,8 +35,17 @@ PanelWindow {
         { key: "",  name: "All",        glyph: "󰍉" },
         { key: "a", name: "Apps",       glyph: "󰀻" },
         { key: "w", name: "Windows",    glyph: "󰖯" },
-        { key: "c", name: "Clipboard",  glyph: "󰅍" }
+        { key: "c", name: "Clipboard",  glyph: "󰅍" },
+        { key: "e", name: "Emoji",      glyph: "󰞅" },
+        { key: "?", name: "Web",        glyph: "󰖟" }
     ]
+    // Power action waiting for its second Enter (reboot, shut down…)
+    property string armed: ""
+    Timer {
+        id: disarm
+        interval: 4000
+        onTriggered: { win.armed = ""; win.refresh(true) }
+    }
     property string mode: Svc.Halogen.startMode
     property int selected: 0
     // The pointer only selects rows after it really moved: a cursor resting
@@ -53,6 +64,8 @@ PanelWindow {
         id: wins
         onSignatureChanged: win.refresh(true)
     }
+    System { id: sys }
+    Emoji { id: emoji }
     Calc {
         id: calc
         onChanged: win.refresh(true)
@@ -87,10 +100,13 @@ PanelWindow {
                 // Open windows first (a quick switcher), then the most used apps
                 rows = rows.concat(wins.search("", 8), apps.search("", 6))
             } else {
-                rows = rows.concat(wins.search(q, 3), apps.search(q, 6),
-                                   clip ? clip.search(q, 3) : [])
+                rows = rows.concat(wins.search(q, 3), apps.search(q, 6), sys.search(q, 4, armed),
+                                   q.trim().length >= 3 ? emoji.search(q, 3) : [],
+                                   clip ? clip.search(q, 3) : [], webRows(q))
             }
         } else if (mode === "a") rows = apps.search(q, 50)
+        else if (mode === "e")   rows = emoji.search(q, 100)
+        else if (mode === "?")   rows = webRows(q)
         else if (mode === "w")   rows = wins.search(q, 50)
         else if (mode === "c")   rows = clip ? clip.search(q, 200) : []
 
@@ -108,11 +124,11 @@ PanelWindow {
     function textEdited() {
         const t = field.text
         if (mode === "") {
-            // Prefixes: "/a x", "a/x", "/w", "/c", "clipboard x"
-            const m = t.match(/^(?:\/([awc])\s|([awc])\/|(clipboard)\s)(.*)$/)
+            // Prefixes: "/a x", "a/x", "/w", "/c", "/e", "clipboard x", "emoji x", "?x"
+            const m = t.match(/^(?:\/([awce])\s|([awce])\/|(clipboard|emoji)\s|(\?)\s?)(.*)$/)
             if (m) {
-                const rest = m[4]
-                mode = m[3] ? "c" : (m[1] || m[2])
+                const rest = m[5]
+                mode = m[3] === "clipboard" ? "c" : m[3] === "emoji" ? "e" : (m[1] || m[2] || m[4])
                 Qt.callLater(() => { field.text = rest })
                 return
             }
@@ -131,6 +147,19 @@ PanelWindow {
     function calcNumber(res) {
         const m = res.match(/^-?[\d\s.,]+/)
         return m ? m[0].replace(/\s/g, "").replace(/[.,]$/, "") : res
+    }
+
+    // "Search the web" row, plus "Open …" when the query looks like an address
+    function webRows(q) {
+        const t = q.trim()
+        if (t.length < 2) return []
+        const rows = []
+        if (!/\s/.test(t) && /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(t))
+            rows.push({ section: "Web", kind: "web", name: "Open " + t, sub: "In the browser",
+                        icon: "", glyph: "󰖟", action: /^https?:/i.test(t) ? t : "https://" + t, extra: "" })
+        rows.push({ section: "Web", kind: "web", name: "Search the web for “" + t + "”", sub: "Google",
+                    icon: "", glyph: "󰍉", action: "https://www.google.com/search?q=" + encodeURIComponent(t), extra: "" })
+        return rows
     }
 
     // The query as qalc gets it: without a leading "="
@@ -161,6 +190,19 @@ PanelWindow {
             break
         case "clip_text":
         case "clip_image": clipLoader.item?.restore(action); break
+        case "emoji": emoji.pick(action); break
+        case "web":   Quickshell.execDetached(["xdg-open", action]); break
+        case "tool":  sys.runTool(action); break
+        case "power":
+            // Reboot, shut down, log out, suspend: the first Enter only arms it
+            if (extra === "confirm" && armed !== action) {
+                armed = action
+                disarm.restart()
+                refresh(true)
+                return
+            }
+            sys.runPower(action)
+            break
         }
         Svc.Halogen.close()
     }
@@ -248,7 +290,7 @@ PanelWindow {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: field.text === ""
-                            text: win.mode === "" ? "Search apps, windows, clipboard, or do math"
+                            text: win.mode === "" ? "Search apps, windows, clipboard, emoji, ? web, or do math"
                                                   : win.modeInfo.name + "…"
                             font: field.font
                             color: Theme.fgMuted
@@ -324,7 +366,7 @@ PanelWindow {
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: win.mode === "c" ? "⇧Del remove · Tab mode" : "Tab mode"
+                    text: win.mode === "c" ? "⇧Del remove · Tab" : "Tab"
                     font.family: Theme.textFont
                     font.pixelSize: 11
                     color: Theme.fgMuted

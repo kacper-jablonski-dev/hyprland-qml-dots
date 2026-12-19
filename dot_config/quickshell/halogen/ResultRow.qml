@@ -52,8 +52,9 @@ Rectangle {
                 anchors.centerIn: parent
                 visible: img.status !== Image.Ready
                 text: row.glyph
-                font.family: row.kind === "window" ? Icons.fontFor(row.glyph) : Theme.iconFont
-                font.pixelSize: 22
+                font.family: row.kind === "window" ? Icons.fontFor(row.glyph)
+                           : row.kind === "emoji" ? Theme.textFont : Theme.iconFont
+                font.pixelSize: row.kind === "emoji" ? 24 : 22
                 color: row.selected ? Theme.accent : Theme.fgMuted
             }
         }
