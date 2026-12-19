@@ -2,9 +2,14 @@
 import QtQuick
 import Quickshell
 import "bar"
+import "wallpaper"
 
 ShellRoot {
-    // One bar per connected screen (3 on the desktop, 1 on the laptop)
+    // One wallpaper and one bar per connected screen
+    Variants {
+        model: Quickshell.screens
+        Wallpaper {}
+    }
     Variants {
         model: Quickshell.screens
         Bar {}

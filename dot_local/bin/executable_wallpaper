@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# wallpaper FILE   set the wallpaper (Quickshell picks it up at once)
+# wallpaper        print the current one
+set -euo pipefail
+state="$HOME/.local/state/wallpaper"
+
+if [ $# -eq 0 ]; then
+  cat "$state" 2>/dev/null || echo "no wallpaper set"
+  exit 0
+fi
+
+file=$(realpath -- "$1")
+[ -f "$file" ] || { echo "not a file: $1" >&2; exit 1; }
+printf '%s\n' "$file" > "$state.tmp" && mv "$state.tmp" "$state"
+# Later: matugen image "$file" (colours for Hyprland, Quickshell, kitty, GTK)
