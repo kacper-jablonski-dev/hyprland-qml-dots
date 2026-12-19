@@ -325,6 +325,7 @@ hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- kitty --class ya
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))   -- float / tile
 hl.bind(mainMod .. " + V", hl.dsp.global("quickshell:halogen-clipboard"))       -- clipboard history (Halogen)
 hl.bind(mainMod .. " + K", hl.dsp.global("quickshell:calendar"))                    -- calendar window (Quickshell)
+hl.bind(mainMod .. " + I", hl.dsp.global("quickshell:settings"))                    -- settings window (Quickshell)
 hl.bind(mainMod .. " + N", hl.dsp.global("quickshell:dashboard"))                   -- dashboard (Quickshell)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -459,9 +460,30 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    -- Quickshell's Settings window (Super+I)
+    name   = "float-settings",
+    match  = { title = "^quickshell-settings$" },
+    float  = true,
+    center = true,
+    size   = "1100 760",
+})
+
+hl.window_rule({
     name   = "float-bitwarden",
     match  = { class = "^brave-nngceckbapebfimnlniiiahkandclblb-.*$" },
     float  = true,
     center = true,
     size   = "480 680",
 })
+
+-------------------------
+---- SETTINGS WINDOW ----
+-------------------------
+
+-- Values changed in Quickshell's Settings window (Super+I) live in settings.lua,
+-- one line per option; loaded last, so they override the ones above. Delete a
+-- line there (or press Reset in the window) to go back to this file's value.
+do
+    local chunk = loadfile(os.getenv("HOME") .. "/.config/hypr/settings.lua")
+    if chunk then pcall(chunk) end
+end

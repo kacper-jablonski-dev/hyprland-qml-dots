@@ -30,7 +30,11 @@ Item {
         { name: "Screenshot: screen",         glyph: "󰹑", cmd: ["screenshot.sh", "screen"], keys: "screenshot capture screen monitor tools" },
         { name: "Screenshot: area, annotate", glyph: "󰹑", cmd: ["screenshot.sh", "edit"],   keys: "screenshot annotate satty edit tools" },
         { name: "Record area (again: stop)",  glyph: "󰑋", cmd: ["record", "toggle"],     keys: "record recording video capture area stop tools" },
-        { name: "Record screen",              glyph: "󰑋", cmd: ["record", "screen"],     keys: "record recording video capture screen monitor tools" }
+        { name: "Record screen",              glyph: "󰑋", cmd: ["record", "screen"],     keys: "record recording video capture screen monitor tools" },
+        { name: "Settings: look",  glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "look"],  keys: "settings preferences look gaps border rounding blur opacity shadow animations" },
+        { name: "Settings: input", glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "input"], keys: "settings preferences input keyboard layout mouse sensitivity acceleration touchpad repeat" },
+        { name: "Settings: idle",  glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "idle"],  keys: "settings preferences idle lock timeout screen off hypridle" },
+        { name: "Settings: audio", glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "audio"], keys: "settings preferences audio sound volume output input microphone speakers" }
     ]
 
     function search(query, limit, armed) {
@@ -74,6 +78,6 @@ Item {
 
     function runTool(cmdJson) {
         const cmd = JSON.parse(cmdJson)
-        Quickshell.execDetached(["bash", "-c", 'sleep 0.3; exec "$@"', "halogen", root.bin + cmd[0]].concat(cmd.slice(1)))
+        Quickshell.execDetached(["bash", "-c", 'sleep 0.3; exec "$@"', "halogen", (cmd[0] === "qs" ? "qs" : root.bin + cmd[0])].concat(cmd.slice(1)))
     }
 }

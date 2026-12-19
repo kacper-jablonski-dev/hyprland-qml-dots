@@ -13,5 +13,6 @@ My Hyprland + Quickshell desktop, managed with [chezmoi](https://chezmoi.io).
   `services/Hypr.qml`, the bar's workspace pill, the calendar window
   (`calendar/menu`, `calendar/components`, `calendar/editor`,
   `services/CalendarService.qml`, `services/UsosService.qml`, `utils/Dates.qml`,
-  `gcal`, `usos-plan`) and the parts of the Halogen launcher based on his Spotlight.
+  `gcal`, `usos-plan`), the parts of the Halogen launcher based on his Spotlight,
+  and the Settings window's layout and controls (`settings/controls`).
   Each such file says so at the top.

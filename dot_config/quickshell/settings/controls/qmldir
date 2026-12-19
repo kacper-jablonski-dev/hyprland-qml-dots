@@ -1,0 +1,7 @@
+TrackSlider 1.0 TrackSlider.qml
+Toggle 1.0 Toggle.qml
+ValueSlider 1.0 ValueSlider.qml
+PillSelector 1.0 PillSelector.qml
+SectionHeader 1.0 SectionHeader.qml
+ToggleRow 1.0 ToggleRow.qml
+TextRow 1.0 TextRow.qml

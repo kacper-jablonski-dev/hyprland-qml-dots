@@ -11,6 +11,7 @@ import "osd"
 import "sharepicker"
 import "halogen"
 import "calendar/menu" as CalendarWindow
+import "settings" as Settings
 import "services" as Svc
 
 ShellRoot {
@@ -66,6 +67,34 @@ ShellRoot {
         target: "calendar"
         function toggle(): void { calendarWindow.toggle() }
         function open(date: string): void { calendarWindow.openAt(date) }
+    }
+
+    // Settings window (Super+I): exists only while shown.
+    // qs ipc call settings toggle | open look|input|idle|audio
+    Loader {
+        id: settingsWindow
+        active: false
+        sourceComponent: Settings.SettingsWindow {
+            onVisibleChanged: if (!visible) Qt.callLater(settingsWindow.unloadIfHidden)
+        }
+        function unloadIfHidden() { if (item && !item.visible) active = false }
+        function open(page) { active = true; item.openPage(page) }
+        function toggle() {
+            if (active && item.visible) { item.visible = false; return }
+            open("")
+        }
+    }
+
+    GlobalShortcut {
+        name: "settings"
+        description: "Open or close the settings window"
+        onPressed: settingsWindow.toggle()
+    }
+
+    IpcHandler {
+        target: "settings"
+        function toggle(): void { settingsWindow.toggle() }
+        function open(page: string): void { settingsWindow.open(page) }
     }
 
     // Halogen launcher: only exists while open

@@ -13,3 +13,4 @@ singleton Halogen 1.0 Halogen.qml
 singleton CalendarService 1.0 CalendarService.qml
 singleton UsosService 1.0 UsosService.qml
 singleton NetMenu 1.0 NetMenu.qml
+singleton HyprSettings 1.0 HyprSettings.qml
