@@ -31,6 +31,7 @@ Item {
         { name: "Screenshot: area, annotate", glyph: "󰹑", cmd: ["screenshot.sh", "edit"],   keys: "screenshot annotate satty edit tools" },
         { name: "Record area (again: stop)",  glyph: "󰑋", cmd: ["record", "toggle"],     keys: "record recording video capture area stop tools" },
         { name: "Record screen",              glyph: "󰑋", cmd: ["record", "screen"],     keys: "record recording video capture screen monitor tools" },
+        { name: "Game mode (on / off)", glyph: "󰊗", cmd: ["qs", "ipc", "call", "gamemode", "toggle"], keys: "game mode gaming performance animations blur off fps" },
         { name: "Wallpaper picker", glyph: "󰸉", cmd: ["qs", "ipc", "call", "wallpaper", "toggle"], keys: "wallpaper background picker theme colours colors matugen" },
         { name: "Settings: look",  glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "look"],  keys: "settings preferences look gaps border rounding blur opacity shadow animations" },
         { name: "Settings: input", glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "input"], keys: "settings preferences input keyboard layout mouse sensitivity acceleration touchpad repeat" },

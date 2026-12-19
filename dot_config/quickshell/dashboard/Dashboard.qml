@@ -8,7 +8,7 @@ import "../services" as Svc
 
 // The dashboard: drops down from the right end of the bar (bell pill or Super+N).
 //   header:  uptime, lock / log out / restart / power off (the last three ask twice)
-//   toggles: do not disturb, caffeine (no lock or screen-off), night light, mic
+//   toggles: do not disturb, caffeine (no lock or screen-off), game mode, night light, mic
 //   sliders: output and microphone volume
 //   devices: KDE Connect phone/laptop (battery, ring, send file, files, pair)
 //   history: notifications, newest first; × removes one, "Clear" all
@@ -119,27 +119,40 @@ PanelWindow {
 
             // Quick toggles
             Row {
+                id: toggles
                 width: parent.width
-                spacing: (width - 4 * 80) / 3
+                spacing: 6
+                readonly property real cell: (width - 4 * spacing) / 5
                 Toggle {
+                    width: toggles.cell
                     icon: Svc.Notifications.dnd ? "\u{F009B}" : "\u{F009A}"
                     label: "Silent"
                     on: Svc.Notifications.dnd
                     onClicked: Svc.Notifications.dnd = !Svc.Notifications.dnd
                 }
                 Toggle {
+                    width: toggles.cell
                     icon: "\u{F0176}"
                     label: "Caffeine"
                     on: Svc.Dashboard.caffeine
                     onClicked: Svc.Dashboard.caffeine = !Svc.Dashboard.caffeine
                 }
                 Toggle {
+                    width: toggles.cell
+                    icon: "\u{F0297}"
+                    label: "Game"
+                    on: Svc.GameMode.active
+                    onClicked: Svc.GameMode.toggle()
+                }
+                Toggle {
+                    width: toggles.cell
                     icon: "\u{F0594}"
                     label: "Night"
                     on: Svc.Dashboard.nightLight
                     onClicked: Svc.Dashboard.nightLight = !Svc.Dashboard.nightLight
                 }
                 Toggle {
+                    width: toggles.cell
                     readonly property bool micMuted: win.source?.audio?.muted ?? true
                     icon: micMuted ? "\u{F036D}" : "\u{F036C}"
                     label: micMuted ? "Mic off" : "Mic on"
