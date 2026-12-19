@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import "../theme.js" as Theme
+import "../services" as Svc
 
 // Floating pills over the wallpaper, like Juliuszjk's quickshell-dots:
 // workspaces left, window title centre, tray / connectivity / clock right.
@@ -24,10 +25,17 @@ PanelWindow {
             screen: bar.screen
         }
 
+        // Centre: the playing track while something plays, else the window title
         WindowTitle {
             anchors.centerIn: parent
             maxWidth: bar.width * 0.35
             screen: bar.screen
+            visible: !Svc.Media.playing
+        }
+        MediaPill {
+            anchors.centerIn: parent
+            maxWidth: bar.width * 0.35
+            visible: Svc.Media.playing
         }
 
         Row {
