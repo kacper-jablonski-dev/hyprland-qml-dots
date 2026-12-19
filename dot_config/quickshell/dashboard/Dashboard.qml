@@ -1,0 +1,215 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Services.Pipewire
+import "../theme.js" as Theme
+import "../services" as Svc
+
+// The dashboard: drops down from the right end of the bar (bell pill or Super+N).
+//   header:  uptime, lock / log out / restart / power off (the last three ask twice)
+//   toggles: do not disturb, caffeine (no lock or screen-off), night light, mic
+//   sliders: output and microphone volume
+//   history: notifications, newest first; × removes one, "Clear" all
+// Clicking outside or Esc closes it. Opening it marks notifications as read.
+PanelWindow {
+    id: win
+    required property var barWindow
+
+    screen: barWindow.screen
+    visible: Svc.Dashboard.openOn !== "" && Svc.Dashboard.openOn === barWindow.screen?.name
+    anchors { top: true; right: true }
+    margins { top: 8; right: 12 }
+    exclusiveZone: 0
+    implicitWidth: 380
+    implicitHeight: card.implicitHeight
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "shell-dashboard"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var source: Pipewire.defaultAudioSource
+    PwObjectTracker { objects: [win.source] }
+
+    // Ages in the history and the uptime: refreshed on open and every
+    // minute while open, nothing runs while closed
+    property real now: Date.now()
+    property real uptimeSec: 0
+    FileView { id: uptimeFile; path: "/proc/uptime"; blockLoading: true }
+    function tick() {
+        now = Date.now()
+        uptimeFile.reload()
+        uptimeSec = parseFloat(uptimeFile.text()) || 0
+    }
+    Timer { interval: 60000; repeat: true; running: win.visible; onTriggered: win.tick() }
+    onVisibleChanged: if (visible) { tick(); Svc.Notifications.markRead() }
+    // Arriving while open: already seen
+    Connections {
+        target: Svc.Notifications
+        function onUnreadChanged() { if (win.visible && Svc.Notifications.unread > 0) Svc.Notifications.markRead() }
+        function onHistoryChanged() { if (win.visible) win.now = Date.now() }
+    }
+
+    function uptimeText() {
+        const m = Math.floor(uptimeSec / 60), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24
+        return "up " + (d > 0 ? d + " d " : "") + (d > 0 || h > 0 ? h + " h " : "") + (m % 60) + " min"
+    }
+
+    // Invisible full-screen layer behind the dashboard: a click outside closes it
+    PanelWindow {
+        screen: win.screen
+        visible: win.visible
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.namespace: "qs-click-catcher"
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: Svc.Dashboard.close()
+        }
+    }
+
+    Rectangle {
+        id: card
+        width: parent.width
+        implicitHeight: content.implicitHeight + 32
+        radius: Theme.radiusOuter
+        color: Qt.alpha(Theme.bgCard, 0.97)
+        border.width: 1
+        border.color: Theme.border
+        focus: true
+        Keys.onEscapePressed: Svc.Dashboard.close()
+
+        Column {
+            id: content
+            x: 16; y: 16
+            width: parent.width - 32
+            spacing: 16
+
+            // Header: uptime + power buttons
+            Item {
+                width: parent.width
+                height: 34
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        text: Qt.formatDateTime(new Date(win.now), "dddd, d MMMM")
+                        font.family: Theme.textFont; font.pixelSize: 14; font.weight: 700
+                        color: Theme.fgMain
+                    }
+                    Text {
+                        text: win.uptimeText()
+                        font.family: Theme.textFont; font.pixelSize: 11
+                        color: Theme.fgMuted
+                    }
+                }
+                Row {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    spacing: 6
+                    PowerButton { icon: "\u{F033E}"; onActivated: Svc.Dashboard.lock() }
+                    PowerButton { icon: "\u{F0343}"; confirm: true; onActivated: Svc.Dashboard.logout() }
+                    PowerButton { icon: "\u{F0709}"; confirm: true; onActivated: Svc.Dashboard.reboot() }
+                    PowerButton { icon: "\u{F0425}"; confirm: true; onActivated: Svc.Dashboard.poweroff() }
+                }
+            }
+
+            // Quick toggles
+            Row {
+                width: parent.width
+                spacing: (width - 4 * 80) / 3
+                Toggle {
+                    icon: Svc.Notifications.dnd ? "\u{F009B}" : "\u{F009A}"
+                    label: "Silent"
+                    on: Svc.Notifications.dnd
+                    onClicked: Svc.Notifications.dnd = !Svc.Notifications.dnd
+                }
+                Toggle {
+                    icon: "\u{F0176}"
+                    label: "Caffeine"
+                    on: Svc.Dashboard.caffeine
+                    onClicked: Svc.Dashboard.caffeine = !Svc.Dashboard.caffeine
+                }
+                Toggle {
+                    icon: "\u{F0594}"
+                    label: "Night"
+                    on: Svc.Dashboard.nightLight
+                    onClicked: Svc.Dashboard.nightLight = !Svc.Dashboard.nightLight
+                }
+                Toggle {
+                    readonly property bool micMuted: win.source?.audio?.muted ?? true
+                    icon: micMuted ? "\u{F036D}" : "\u{F036C}"
+                    label: micMuted ? "Mic off" : "Mic on"
+                    on: !micMuted
+                    onClicked: if (win.source?.audio) win.source.audio.muted = !micMuted
+                }
+            }
+
+            // Volume
+            Column {
+                width: parent.width
+                spacing: 6
+                VolumeSlider { node: win.sink; icon: "\u{F057E}"; mutedIcon: "\u{F0581}" }
+                VolumeSlider { node: win.source; icon: "\u{F036C}"; mutedIcon: "\u{F036D}" }
+            }
+
+            Rectangle { width: parent.width; height: 1; color: Theme.outline }
+
+            // Notification history
+            Item {
+                width: parent.width
+                height: 24
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Notifications" + (Svc.Notifications.history.length ? "  " + Svc.Notifications.history.length : "")
+                    font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
+                    color: Theme.fgMain
+                }
+                Rectangle {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    visible: Svc.Notifications.history.length > 0
+                    width: clearLabel.implicitWidth + 20; height: 24; radius: 12
+                    color: clearMouse.containsMouse ? Qt.alpha(Theme.accent, 0.28) : Qt.alpha(Theme.accent, 0.14)
+                    Text {
+                        id: clearLabel
+                        anchors.centerIn: parent
+                        text: "Clear"
+                        font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
+                        color: Theme.accent
+                    }
+                    MouseArea {
+                        id: clearMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: Svc.Notifications.clear()
+                    }
+                }
+            }
+
+            Text {
+                visible: Svc.Notifications.history.length === 0
+                width: parent.width
+                topPadding: 8; bottomPadding: 12
+                horizontalAlignment: Text.AlignHCenter
+                text: Svc.Notifications.dnd ? "Nothing yet. Silent mode is on." : "No notifications"
+                font.family: Theme.textFont; font.pixelSize: 12
+                color: Theme.fgMuted
+            }
+
+            ListView {
+                id: list
+                visible: count > 0
+                width: parent.width
+                // Grows with the list up to most of the screen, then scrolls
+                height: Math.min(contentHeight, (win.screen?.height ?? 1200) - 420)
+                clip: true
+                spacing: 6
+                boundsBehavior: Flickable.StopAtBounds
+                model: Svc.Notifications.history
+                delegate: HistoryItem { now: win.now }
+            }
+        }
+    }
+}

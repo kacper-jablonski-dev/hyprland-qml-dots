@@ -1,0 +1,62 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+
+// Dashboard state: which monitor it's open on, the quick toggles, power actions.
+// Toggles survive shell reloads (not a logout, so the night stays a choice).
+//   caffeine:   every bar holds an idle inhibitor, so hypridle doesn't lock or
+//               turn the screens off
+//   nightLight: hyprsunset runs while it's on (killed when switched off)
+Singleton {
+    id: root
+
+    // Screen name the dashboard is open on, "" when closed
+    property string openOn: ""
+    property alias caffeine: state.caffeine
+    property alias nightLight: state.nightLight
+    readonly property int nightTemp: 4500
+
+    PersistentProperties {
+        id: state
+        reloadableId: "dashboard"
+        property bool caffeine: false
+        property bool nightLight: false
+    }
+
+    function toggle(screenName) {
+        openOn = openOn === screenName ? "" : screenName
+    }
+    function close() { openOn = "" }
+
+    // Super+N: open on the focused monitor (or close)
+    GlobalShortcut {
+        name: "dashboard"
+        description: "Open or close the dashboard"
+        onPressed: root.toggle(Hyprland.focusedMonitor?.name ?? "")
+    }
+
+    // From scripts and binds: qs ipc call dashboard <function>
+    IpcHandler {
+        target: "dashboard"
+        function toggle(): void { root.toggle(Hyprland.focusedMonitor?.name ?? "") }
+        function silent(): void { Notifications.dnd = !Notifications.dnd }
+        function caffeine(): void { root.caffeine = !root.caffeine }
+        function night(): void { root.nightLight = !root.nightLight }
+    }
+
+    Process {
+        command: ["hyprsunset", "-t", String(root.nightTemp)]
+        running: root.nightLight
+    }
+
+    function run(cmd) {
+        close()
+        Quickshell.execDetached(cmd)
+    }
+    function lock()     { run(["loginctl", "lock-session"]) }
+    function logout()   { run(["uwsm", "stop"]) }
+    function reboot()   { run(["systemctl", "reboot"]) }
+    function poweroff() { run(["systemctl", "poweroff"]) }
+}

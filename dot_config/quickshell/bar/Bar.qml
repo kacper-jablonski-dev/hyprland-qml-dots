@@ -17,6 +17,10 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "shell-bar"   // Hyprland blurs this layer (hyprland.lua)
 
+    // Caffeine: while on, every bar holds an idle inhibitor (hypridle then
+    // neither locks nor turns the screens off)
+    IdleInhibitor { window: bar; enabled: Svc.Dashboard.caffeine }
+
     Item {
         anchors { fill: parent; margins: 4; leftMargin: 12; rightMargin: 12 }
 
@@ -45,6 +49,7 @@ PanelWindow {
             WeatherPill { barWindow: bar }
             Connectivity {}
             Clock { barWindow: bar }
+            DashboardPill { barWindow: bar }
         }
     }
 }

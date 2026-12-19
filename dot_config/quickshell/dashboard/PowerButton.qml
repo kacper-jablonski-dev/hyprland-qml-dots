@@ -1,0 +1,36 @@
+import QtQuick
+import "../theme.js" as Theme
+
+// Round icon button. With `confirm`, the first click arms it (red, for 3 s)
+// and only a second click runs the action.
+Rectangle {
+    id: btn
+    property string icon
+    property bool confirm: false
+    property bool armed: false
+    signal activated()
+
+    width: 34; height: 34; radius: 17
+    color: armed ? Theme.accentRed : (mouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
+    Behavior on color { ColorAnimation { duration: 120 } }
+
+    Text {
+        anchors.centerIn: parent
+        text: btn.icon
+        font.family: Theme.iconFont
+        font.pixelSize: 16
+        color: btn.armed ? Theme.bgCard : Theme.fgMain
+    }
+    Timer { id: disarm; interval: 3000; onTriggered: btn.armed = false }
+    onVisibleChanged: armed = false
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        onClicked: {
+            if (btn.confirm && !btn.armed) { btn.armed = true; disarm.restart(); return }
+            btn.armed = false
+            btn.activated()
+        }
+    }
+}
