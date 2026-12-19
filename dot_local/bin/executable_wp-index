@@ -30,6 +30,25 @@ CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".ca
 THUMBS = os.path.join(CACHE, "thumbs")
 INDEX = os.path.join(CACHE, "index.json")
 EXTS = (".jpg", ".jpeg", ".png", ".gif", ".webp")
+
+
+def image_type(path):
+    """jpg / png / gif / webp from the file's first bytes, or None: files
+    without an extension are wallpapers too."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(12)
+    except OSError:
+        return None
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if head.startswith(b"\x89PNG"):
+        return "png"
+    if head[:6] in (b"GIF87a", b"GIF89a"):
+        return "gif"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "webp"
+    return None
 THUMB_SIZE = (1280, 800)       # covers the largest card and the blurred backdrop
 SCHEMES = 4                    # matugen's --source-color-index 0..3
 
@@ -89,6 +108,8 @@ def build(path, st):
             break
         palettes.append(p)
     name, ext = os.path.splitext(os.path.basename(path))
+    if ext.lower() not in EXTS:          # no extension: name is the whole file name
+        name, ext = os.path.basename(path), "." + (image_type(path) or "")
     return {
         "name": name, "path": path, "ext": ext[1:].lower(), "w": w, "h": h,
         "size": st.st_size, "mtime": int(st.st_mtime), "thumb": thumb,
@@ -109,7 +130,9 @@ def main():
     files = []
     names = os.listdir(WP_DIR) if os.path.isdir(WP_DIR) else []
     for name in names:
-        if name.lower().endswith(EXTS):
+        if name.startswith("."):
+            continue
+        if name.lower().endswith(EXTS) or image_type(os.path.join(WP_DIR, name)):
             path = os.path.join(WP_DIR, name)
             try:
                 files.append((path, os.stat(path)))
