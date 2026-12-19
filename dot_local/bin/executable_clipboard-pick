@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# clipboard-pick: choose an entry from the clipboard history (cliphist) with
+# fuzzel and copy it again. Temporary, until Spotlight's clipboard mode.
+set -euo pipefail
+sel=$(cliphist list | fuzzel --dmenu --prompt "clipboard  " --width 70) || exit 0
+printf '%s' "$sel" | cliphist decode | wl-copy

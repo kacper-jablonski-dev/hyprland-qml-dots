@@ -52,7 +52,10 @@ hl.on("hyprland.start", function ()
   -- then it picks the GTK backend and screen sharing fails. Restart it here.
   hl.exec_cmd("systemctl --user restart xdg-desktop-portal")
   hl.exec_cmd("uwsm app -- /usr/lib/hyprpolkitagent/hyprpolkitagent")
-  hl.exec_cmd("uwsm app -- qs")   -- Quickshell: bar (and later the rest of the shell)
+  hl.exec_cmd("uwsm app -- qs")
+  -- Clipboard history: record text and images for cliphist
+  hl.exec_cmd("uwsm app -- wl-paste --type text --watch cliphist store")
+  hl.exec_cmd("uwsm app -- wl-paste --type image --watch cliphist store")   -- Quickshell: bar (and later the rest of the shell)
 end)
 
 -- hl.on("hyprland.start", function ()
@@ -308,7 +311,8 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh r
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"))
 hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))   -- float / tile
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/clipboard-pick"))           -- clipboard history (Spotlight later)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
