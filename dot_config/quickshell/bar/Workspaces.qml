@@ -1,8 +1,11 @@
 // Adapted from quickshell-dots by Juliuszjk (github.com/Juliuszjk/quickshell-dots),
 // AGPL-3.0: modules/bar/components/Workspaces.qml. Removed the hover preview, the
-// voice slot and BarStyle; the active pill follows THIS monitor's workspace, and
-// workspaces that live on another monitor are dimmed.
+// voice slot and BarStyle; the active pill follows THIS monitor's workspace.
+// Nine workspaces in one block per monitor, a thin separator between blocks:
+// 3 monitors 1-3 | 4-6 | 7-9 (hosts/desktop.lua pins them), 2 monitors 1-5 | 6-9,
+// 1 monitor no separators. Workspaces of another monitor's block are dimmed.
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 import "../theme.js" as Theme
 import "../services" as Svc
@@ -17,10 +20,17 @@ Item {
     implicitWidth:  wsContainer.width
     implicitHeight: wsContainer.height
 
-    // Workspace id → its monitor, for dimming the ones that live elsewhere
-    function monitorOf(id) {
-        const ws = Hyprland.workspaces.values.find(w => w.id === id)
-        return ws ? ws.monitor : null
+    // First workspace of each block after the first, by monitor count
+    readonly property var blockStarts: {
+        const n = Quickshell.screens.length
+        return n >= 3 ? [4, 7] : n === 2 ? [6] : []
+    }
+    // Which block a workspace is in (0-based), and which block is this monitor's
+    // (screens counted left to right)
+    function blockOf(id) { return blockStarts.filter(b => id >= b).length }
+    readonly property int myBlock: {
+        const xs = Quickshell.screens.slice().sort((a, b) => a.x - b.x)
+        return Math.max(0, xs.indexOf(screen))
     }
 
     Rectangle {
@@ -45,8 +55,8 @@ Item {
                 const _dep = wsRepeater.count
                 return wsRoot.activeWsId > 0 ? wsRepeater.itemAt(wsRoot.activeWsId - 1) : null
             }
-            x:      targetItem ? wsRow.x + targetItem.x : 0
-            width:  targetItem ? targetItem.width : 0
+            x:      targetItem ? wsRow.x + targetItem.x + targetItem.gap : 0
+            width:  targetItem ? targetItem.width - targetItem.gap : 0
             height: 22
             anchors.verticalCenter: parent.verticalCenter
             radius: 13
@@ -66,8 +76,8 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
             Rectangle {
                 property var t: wsContainer.hoveredItem
-                x:      t ? wsRow.x + t.x : 0
-                width:  t ? t.width : 0
+                x:      t ? wsRow.x + t.x + t.gap : 0
+                width:  t ? t.width - t.gap : 0
                 height: 25
                 anchors.verticalCenter: parent.verticalCenter
                 radius: 13
@@ -88,8 +98,8 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
             Rectangle {
                 property var t: wsContainer.pressedItem
-                x:      t ? wsRow.x + t.x : 0
-                width:  t ? t.width : 0
+                x:      t ? wsRow.x + t.x + t.gap : 0
+                width:  t ? t.width - t.gap : 0
                 height: 25
                 anchors.verticalCenter: parent.verticalCenter
                 radius: 13
@@ -107,7 +117,7 @@ Item {
 
             Repeater {
                 id: wsRepeater
-                model: 10
+                model: 9
 
                 Item {
                     id: wsDelegate
@@ -117,14 +127,12 @@ Item {
                     property var  wsWindows:  Svc.Hypr.wsMap[wsId] ?? []
                     property int  winCount:   wsWindows.length
                     property bool hasWindows: winCount > 0
-                    // Lives on another monitor: dimmed (empty workspaces belong nowhere yet)
-                    property bool elsewhere: {
-                        const _dep = Hyprland.workspaces.values
-                        const m = wsRoot.monitorOf(wsId)
-                        return m !== null && m !== wsRoot.monitor
-                    }
+                    // In another monitor's block: dimmed
+                    property bool elsewhere: wsRoot.blockStarts.length > 0 && wsRoot.blockOf(wsId) !== wsRoot.myBlock
+                    // Room on the left for the block separator (0 when none)
+                    readonly property int gap: wsRoot.blockStarts.includes(wsId) ? 13 : 0
 
-                    width:  hasWindows ? (winCount * 22 + 12) : 26
+                    width:  gap + (hasWindows ? (winCount * 22 + 12) : 26)
                     height: 34
                     opacity: elsewhere && !wsHover.hovered ? 0.4 : 1.0
                     Behavior on opacity { NumberAnimation { duration: 140 } }
@@ -142,8 +150,18 @@ Item {
                     Behavior on y     { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 1.08 } }
 
+                    Rectangle {                     // block separator
+                        visible: wsDelegate.gap > 0
+                        x: (wsDelegate.gap - width) / 2 - 1
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 2; height: 14; radius: 1
+                        color: Theme.fgMuted
+                        opacity: 0.35
+                    }
+
                     Text {
                         anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: wsDelegate.gap / 2
                         visible:        !wsDelegate.hasWindows
                         text:           "•"
                         font.family:    Theme.iconFont
@@ -156,6 +174,7 @@ Item {
 
                     Row {
                         anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: wsDelegate.gap / 2
                         spacing: 0
                         visible: wsDelegate.hasWindows
 

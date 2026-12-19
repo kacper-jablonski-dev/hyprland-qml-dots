@@ -5,7 +5,14 @@ hl.monitor({ output = "DP-1", mode = "1920x1200@60", position = "0x0",    scale 
 hl.monitor({ output = "DP-2", mode = "1920x1200@60", position = "1920x0", scale = 1 })
 hl.monitor({ output = "DP-3", mode = "1920x1200@60", position = "3840x0", scale = 1 })
 
--- Workspaces 1-3 live on the left, middle and right monitor
-hl.workspace_rule({ workspace = "1", monitor = "DP-1", default = true })
-hl.workspace_rule({ workspace = "2", monitor = "DP-2", default = true })
-hl.workspace_rule({ workspace = "3", monitor = "DP-3", default = true })
+-- Workspaces in blocks of three, one block per monitor, left to right:
+-- 1-3 left, 4-6 middle, 7-9 right. 1, 4 and 7 are where each monitor starts.
+-- (The bar draws the same blocks, with a separator between them.)
+local outputs = { "DP-1", "DP-2", "DP-3" }
+for i = 1, 9 do
+    hl.workspace_rule({
+        workspace = tostring(i),
+        monitor   = outputs[math.ceil(i / 3)],
+        default   = (i % 3 == 1),
+    })
+end
