@@ -46,13 +46,14 @@ Singleton {
     }
 
     function next() {
-        if (fetcher.running || queue.length === 0) return
+        if (fetcher.running || busyKey !== "" || queue.length === 0) return
         const q = queue.shift()
         // The popup's grid: Monday on/before the 1st, 6 weeks
         const first = new Date(q.y, q.m, 1)
         const from = new Date(q.y, q.m, 1 - (first.getDay() + 6) % 7)
         const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 42)
         busyKey = q.k
+        fetcher.fetchKey = q.k
         fetcher.command = ["gcalcli", "--nocolor", "agenda", "--tsv", "--nodeclined",
                            "--details", "id", "--details", "location", iso(from), iso(to)]
         fetcher.running = true
@@ -87,15 +88,20 @@ Singleton {
         months = copy
     }
 
+    // The output can be read after the process already counts as finished, so
+    // the month is held on the process and the next fetch waits for the output
     Process {
         id: fetcher
+        property string fetchKey: ""
         stdout: StdioCollector {
-            onStreamFinished: root.parse(root.busyKey, this.text)
+            onStreamFinished: {
+                try { root.parse(fetcher.fetchKey, this.text) }
+                finally { root.busyKey = ""; Qt.callLater(root.next) }   // never stall the queue
+            }
         }
         stderr: StdioCollector {
             onStreamFinished: if (this.text.trim() !== "") root.error = this.text.trim().split("\n").pop()
         }
-        onRunningChanged: if (!running) { root.busyKey = ""; Qt.callLater(root.next) }
     }
 
     // Refresh the months in use every 15 minutes
@@ -110,6 +116,53 @@ Singleton {
             const [y, m] = k.split("-").map(Number)
             fetch(y, m - 1)
         }
+    }
+
+    // ── NEXT EVENT (clock hover) ──────────────────────────────────────────────
+    // The running or next timed event in the coming 7 days, and how many timed
+    // events are still ahead today. Uses the cached months; this month and the
+    // next are loaded at start (and then kept fresh by the 15-minute refresh).
+    // Re-evaluated every minute by the clock and whenever events arrive.
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+    Component.onCompleted: {
+        const d = new Date()
+        ensure(d.getFullYear(), d.getMonth())
+        const n = new Date(d.getFullYear(), d.getMonth() + 1, 1)   // Dec → Jan of next year
+        ensure(n.getFullYear(), n.getMonth())
+    }
+    function upcoming() {
+        const now = clock.date
+        const horizon = now.getTime() + 7 * 86400000
+        const seen = {}, out = []
+        for (const k of Object.keys(months)) {
+            for (const e of months[k]) {
+                if (e.allDay || !e.start) continue
+                const id = e.id + e.date + e.start
+                if (seen[id]) continue
+                seen[id] = true
+                const s = new Date(e.date + "T" + e.start)
+                const f = new Date((e.endDate || e.date) + "T" + (e.end || e.start))
+                if (f <= now || s.getTime() > horizon) continue
+                out.push(Object.assign({ startsAt: s, endsAt: f }, e))
+            }
+        }
+        return out.sort((a, b) => a.startsAt - b.startsAt)
+    }
+    readonly property var upcomingList: { const _ = [months, clock.date]; return upcoming() }
+    readonly property var nextEvent: upcomingList.length ? upcomingList[0] : null
+    readonly property int leftToday: upcomingList.filter(e => e.date === iso(clock.date)).length
+
+    // "now", "in 25 min", "in 2 h 5 min", "tomorrow 09:00", "Mon 14:00"
+    function relative(e) {
+        const now = clock.date
+        if (e.startsAt <= now) return "now, until " + e.end
+        const min = Math.round((e.startsAt - now) / 60000)
+        if (min < 60) return "in " + min + " min"
+        if (e.date === iso(now) && min < 12 * 60) return "in " + Math.floor(min / 60) + " h" + (min % 60 ? " " + (min % 60) + " min" : "")
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+        if (e.date === iso(now)) return "today " + e.start
+        if (e.date === iso(tomorrow)) return "tomorrow " + e.start
+        return Qt.formatDate(e.startsAt, "ddd") + " " + e.start
     }
 
     // ── ADD ───────────────────────────────────────────────────────────────────
