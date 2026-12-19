@@ -9,9 +9,10 @@ import "../services" as Svc
 // Halogen — the launcher (a Spotlight-style search card). Created on open by
 // shell.qml's LazyLoader on the focused monitor, destroyed on close, so every
 // open starts clean.
-// Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard "),
-// Calculator (=). Tab / Shift+Tab cycle them, Backspace on an empty field
-// goes back to All.
+// Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard ").
+// Tab / Shift+Tab cycle them, Backspace on an empty field goes back to All.
+// Sums show at the top of All when the query has a digit ("=" in front forces
+// one: "=pi"), with a row that continues in KCalc.
 PanelWindow {
     id: win
 
@@ -32,8 +33,7 @@ PanelWindow {
         { key: "",  name: "All",        glyph: "󰍉" },
         { key: "a", name: "Apps",       glyph: "󰀻" },
         { key: "w", name: "Windows",    glyph: "󰖯" },
-        { key: "c", name: "Clipboard",  glyph: "󰅍" },
-        { key: "=", name: "Calculator", glyph: "󰪚" }
+        { key: "c", name: "Clipboard",  glyph: "󰅍" }
     ]
     property string mode: Svc.Halogen.startMode
     property int selected: 0
@@ -75,9 +75,12 @@ PanelWindow {
         const clip = clipLoader.item
         let rows = []
 
-        if ((mode === "" || mode === "=") && calc.result !== "" && calc.query === q.trim())
-            rows.push({ section: "Calculator", kind: "calc", name: calc.result, sub: q.trim() + " =",
+        if (mode === "" && calc.result !== "" && calc.query === calcText(q)) {
+            rows.push({ section: "Calculator", kind: "calc", name: calc.result, sub: calc.query + " =  ·  Enter copies",
                         icon: "", glyph: "󰪚", action: calc.result, extra: "" })
+            rows.push({ section: "Calculator", kind: "kcalc", name: "Continue in KCalc", sub: "Copies the result: Ctrl+V in KCalc",
+                        icon: "accessories-calculator", glyph: "󰪚", action: calcNumber(calc.result), extra: "" })
+        }
 
         if (mode === "") {
             if (q.trim() === "") {
@@ -105,24 +108,33 @@ PanelWindow {
     function textEdited() {
         const t = field.text
         if (mode === "") {
-            // Prefixes: "/a x", "a/x", "/w", "/c", "clipboard x", "=2+2"
-            const m = t.match(/^(?:\/([awc])\s|([awc])\/|(clipboard)\s|(=))(.*)$/)
+            // Prefixes: "/a x", "a/x", "/w", "/c", "clipboard x"
+            const m = t.match(/^(?:\/([awc])\s|([awc])\/|(clipboard)\s)(.*)$/)
             if (m) {
-                const rest = m[5]
-                mode = m[3] ? "c" : (m[1] || m[2] || m[4])
+                const rest = m[4]
+                mode = m[3] ? "c" : (m[1] || m[2])
                 Qt.callLater(() => { field.text = rest })
                 return
             }
         }
-        if (mode === "" || mode === "=") calc.evaluate(t, mode === "=")
+        if (mode === "") calc.evaluate(calcText(t), t.trim().startsWith("="))
         refresh(false)
     }
 
     function cycleMode(step) {
         const i = modes.findIndex(m => m.key === mode)
         mode = modes[(i + step + modes.length) % modes.length].key
-        if (mode === "" || mode === "=") calc.evaluate(field.text, mode === "=")
+        if (mode === "") calc.evaluate(calcText(field.text), field.text.trim().startsWith("="))
     }
+
+    // KCalc only pastes a plain number: "38,4338 zł" → "38,4338"
+    function calcNumber(res) {
+        const m = res.match(/^-?[\d\s.,]+/)
+        return m ? m[0].replace(/\s/g, "").replace(/[.,]$/, "") : res
+    }
+
+    // The query as qalc gets it: without a leading "="
+    function calcText(t) { return t.trim().replace(/^=\s*/, "") }
 
     function move(step) {
         if (results.count === 0) return
@@ -142,6 +154,10 @@ PanelWindow {
         case "calc":
             Quickshell.execDetached(["wl-copy", "--", action])
             Quickshell.execDetached(["notify-send", "-a", "Halogen", "-t", "1500", "Copied", action])
+            break
+        case "kcalc":
+            Quickshell.execDetached(["wl-copy", "--", action])
+            Quickshell.execDetached(["uwsm", "app", "--", "org.kde.kcalc.desktop"])
             break
         case "clip_text":
         case "clip_image": clipLoader.item?.restore(action); break
@@ -232,7 +248,7 @@ PanelWindow {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: field.text === ""
-                            text: win.mode === "" ? "Search apps, windows, clipboard, = math"
+                            text: win.mode === "" ? "Search apps, windows, clipboard, or do math"
                                                   : win.modeInfo.name + "…"
                             font: field.font
                             color: Theme.fgMuted
@@ -374,7 +390,6 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: win.mode === "c" && !clipLoader.item?.ready ? "Loading clipboard…"
-                    : win.mode === "=" && field.text === "" ? "Type an expression: 2^10, 15% of 80, 10 usd to pln"
                     : "No results"
                 font.family: Theme.textFont
                 font.pixelSize: 13
