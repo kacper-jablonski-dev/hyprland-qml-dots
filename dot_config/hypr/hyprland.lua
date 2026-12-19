@@ -52,6 +52,7 @@ hl.on("hyprland.start", function ()
   -- then it picks the GTK backend and screen sharing fails. Restart it here.
   hl.exec_cmd("systemctl --user restart xdg-desktop-portal")
   hl.exec_cmd("uwsm app -- /usr/lib/hyprpolkitagent/hyprpolkitagent")
+  hl.exec_cmd("uwsm app -- qs")   -- Quickshell: bar (and later the rest of the shell)
 end)
 
 -- hl.on("hyprland.start", function ()
