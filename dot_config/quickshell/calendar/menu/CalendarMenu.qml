@@ -14,7 +14,7 @@ import "../../utils"
 // open. Week view (timetable) or Month view (grid + day timeline), cross-faded.
 // The user's own Google events are the prominent layer, USOS classes a quiet
 // one the Classes chip hides. A click on a block opens the detail panel; search
-// lists matching own events. Keys: arrows move the day (±1) or week (±7), Enter
+// lists matching own events. Keys: Tab switches Week/Month, arrows move the day (±1) or week (±7), Enter
 // opens the day's first item, Escape closes the panel, the search, the window.
 
 Window {
@@ -318,6 +318,11 @@ Window {
                 const step = ({ [Qt.Key_Left]: -1, [Qt.Key_Right]: 1, [Qt.Key_Up]: -7, [Qt.Key_Down]: 7 })[event.key]
                 if (step !== undefined && root.searchQuery === "" && !root.editing) {
                     root.selectedDate = Dates.moveDate(root.selectedDate, step).dateStr
+                    event.accepted = true
+                } else if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+                           && !root.editing && root.searchQuery === "") {
+                    // Tab switches Week ↔ Month (in the editor it moves between fields)
+                    root.view = root.view === "week" ? "month" : "week"
                     event.accepted = true
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     const items = root.itemsForDate(root.selectedDate)

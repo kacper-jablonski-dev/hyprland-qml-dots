@@ -45,6 +45,7 @@ Rectangle {
         font.pixelSize: 14
         color: Theme.fgMain
         clip: true
+        activeFocusOnTab: true        // Tab / Shift+Tab move through the editor's fields
         onTextChanged: ef.fieldTextChanged(text)
         Keys.onReturnPressed: ef.fieldAccepted()
     }

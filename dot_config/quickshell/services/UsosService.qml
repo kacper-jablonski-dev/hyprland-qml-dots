@@ -91,6 +91,7 @@ Singleton {
     FileView {
         id: cacheFile
         path: root.cachePath
+        printErrors: false   // missing until the first fetch (or for good without a link)
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
