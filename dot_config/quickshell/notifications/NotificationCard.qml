@@ -31,13 +31,28 @@ Item {
     NumberAnimation on progress {
         id: countdown
         running: root.timeout > 0
-        paused: hover.hovered
         from: 1; to: 0
         duration: root.timeout
         onFinished: root.n.expire()
     }
 
-    HoverHandler { id: hover }
+    HoverHandler {
+        id: hover
+        // Hover pauses the timeout (only touch a running animation)
+        onHoveredChanged: {
+            if (!countdown.running) return
+            if (hovered) countdown.pause(); else countdown.resume()
+        }
+    }
+
+    // Run an action (or none), then dismiss. A non-resident notification is
+    // closed by the action itself and this card is gone by then, so the
+    // notification object is held in a local first.
+    function run(action) {
+        const n = root.n
+        if (action) action.invoke()
+        if (n && n.tracked) n.dismiss()
+    }
 
     Rectangle {
         id: card
@@ -52,10 +67,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: {
-                if (root.defaultAction) root.defaultAction.invoke()
-                root.n.dismiss()
-            }
+            onClicked: root.run(root.defaultAction)
         }
 
         // Icon tile: the notification's image, else the app icon, else a bell
@@ -160,7 +172,7 @@ Item {
                             id: chip
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: { modelData.invoke(); root.n.dismiss() }
+                            onClicked: root.run(modelData)
                         }
                     }
                 }
