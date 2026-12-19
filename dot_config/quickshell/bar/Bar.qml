@@ -48,7 +48,7 @@ PanelWindow {
             RecordingPill {}
             Tray {}
             WeatherPill { barWindow: bar }
-            Connectivity {}
+            Connectivity { barWindow: bar }
             Clock { barWindow: bar }
             DashboardPill { barWindow: bar }
         }
