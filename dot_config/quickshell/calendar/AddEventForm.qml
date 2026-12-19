@@ -2,8 +2,9 @@ import QtQuick
 import "../theme.js" as Theme
 import "../services" as Svc
 
-// Add an event to the selected day: title, start time (empty = all day),
-// duration. Enter saves, Esc closes.
+// Add an event to the selected day: title, start – end ("HH:MM").
+// No start = all-day event; start without end = 1 hour.
+// Tab moves between fields, Enter saves, Esc closes.
 Column {
     id: form
     required property date day
@@ -12,20 +13,24 @@ Column {
 
     property string message: ""
     onVisibleChanged: if (visible) {
-        title.text = ""; time.text = ""; message = ""
-        // Focus after the bar has been given the keyboard
-        Qt.callLater(() => title.forceActiveFocus())
+        titleField.input.text = ""; startField.input.text = ""; endField.input.text = ""
+        message = ""
+        Qt.callLater(() => titleField.input.forceActiveFocus())
     }
 
-    readonly property bool timeOk: time.text === "" || /^([01]?\d|2[0-3]):[0-5]\d$/.test(time.text)
-    readonly property var durations: [30, 60, 90, 120]
-    property int duration: 60
+    function valid(t) { return t === "" || /^([01]?\d|2[0-3]):[0-5]\d$/.test(t) }
+    function norm(t) { return t === "" ? "" : t.padStart(5, "0") }
+    readonly property string start: startField.input.text
+    readonly property string end: endField.input.text
+    readonly property bool startOk: valid(start)
+    // End needs a start and must come after it
+    readonly property bool endOk: valid(end) && (end === "" || (start !== "" && norm(end) > norm(start)))
+    readonly property bool canSave: titleField.input.text.trim() !== "" && startOk && endOk && !Svc.Calendar.adding
 
     function save() {
-        if (title.text.trim() === "" || !timeOk || Svc.Calendar.adding) return
-        const t = time.text === "" ? "" : time.text.padStart(5, "0")
+        if (!canSave) return
         message = "Saving…"
-        Svc.Calendar.add(title.text, day, t, duration)
+        Svc.Calendar.add(titleField.input.text, day, norm(start), norm(end))
     }
 
     Connections {
@@ -40,11 +45,12 @@ Column {
     component Field: Rectangle {
         property alias input: inp
         property string hint: ""
+        property bool ok: true
         height: 36
         radius: 18
         color: Theme.bgItem
-        border.width: inp.activeFocus ? 1 : 0
-        border.color: Theme.accent
+        border.width: !ok || inp.activeFocus ? 1 : 0
+        border.color: ok ? Theme.accent : Theme.accentRed
         TextInput {
             id: inp
             anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
@@ -55,6 +61,7 @@ Column {
             selectedTextColor: Theme.fgOnAccent
             clip: true
             Keys.onReturnPressed: form.save()
+            Keys.onEnterPressed: form.save()
             Keys.onEscapePressed: form.done()
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -66,58 +73,63 @@ Column {
         }
     }
 
-    Field { id: titleField; width: form.width; hint: "Event title" }
-    readonly property var title: titleField.input
+    Field {
+        id: titleField
+        width: form.width
+        hint: "Event title"
+        input.KeyNavigation.tab: startField.input
+    }
 
+    // Start – end, side by side
     Row {
         spacing: 8
         Field {
-            id: timeField
-            width: 110
-            hint: "HH:MM"
-            border.color: form.timeOk ? Theme.accent : Theme.accentRed
-            border.width: form.timeOk ? (timeField.input.activeFocus ? 1 : 0) : 1
-            Component.onCompleted: timeField.input.maximumLength = 5
-        }
-        // Duration chips (only with a time)
-        Repeater {
-            model: form.durations
-            Rectangle {
-                required property int modelData
-                visible: form.time.text !== ""
-                height: 36; width: 46; radius: 18
-                color: form.duration === modelData ? Theme.accent : (chip.containsMouse ? Theme.bgItemHover : Theme.bgItem)
-                Text {
-                    anchors.centerIn: parent
-                    text: modelData < 60 ? modelData + "m" : (modelData / 60) + "h"
-                    font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
-                    color: form.duration === modelData ? Theme.fgOnAccent : Theme.fgMain
-                }
-                MouseArea { id: chip; anchors.fill: parent; hoverEnabled: true; onClicked: form.duration = modelData }
-            }
+            id: startField
+            width: 96
+            hint: "Start"
+            ok: form.startOk
+            input.maximumLength: 5
+            input.KeyNavigation.tab: endField.input
+            input.KeyNavigation.backtab: titleField.input
         }
         Text {
-            visible: form.time.text === ""
             anchors.verticalCenter: parent.verticalCenter
-            text: "No time: all-day event"
-            font.family: Theme.textFont; font.pixelSize: 11
+            text: "–"
+            font.family: Theme.textFont; font.pixelSize: 14; font.weight: 700
             color: Theme.fgMuted
         }
+        Field {
+            id: endField
+            width: 96
+            hint: "End"
+            ok: form.endOk
+            input.maximumLength: 5
+            input.KeyNavigation.tab: titleField.input
+            input.KeyNavigation.backtab: startField.input
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: form.width - 96 * 2 - 30
+            wrapMode: Text.Wrap
+            text: form.start === "" ? "Empty: all day"
+                : !form.endOk ? "End after start"
+                : form.end === "" ? "No end: 1 hour" : ""
+            font.family: Theme.textFont; font.pixelSize: 11
+            color: form.endOk ? Theme.fgMuted : Theme.accentRed
+        }
     }
-    readonly property var time: timeField.input
 
     Row {
         spacing: 8
         Rectangle {
             height: 34; width: saveLabel.implicitWidth + 32; radius: 17
-            readonly property bool ok: form.title.text.trim() !== "" && form.timeOk && !Svc.Calendar.adding
-            color: ok ? (save.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : Theme.bgItem
+            color: form.canSave ? (save.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : Theme.bgItem
             Text {
                 id: saveLabel
                 anchors.centerIn: parent
                 text: "Add to " + Qt.formatDate(form.day, "d MMM")
                 font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
-                color: parent.ok ? Theme.fgOnAccent : Theme.fgMuted
+                color: form.canSave ? Theme.fgOnAccent : Theme.fgMuted
             }
             MouseArea { id: save; anchors.fill: parent; hoverEnabled: true; onClicked: form.save() }
         }

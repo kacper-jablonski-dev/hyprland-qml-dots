@@ -113,20 +113,23 @@ Singleton {
     }
 
     // ── ADD ───────────────────────────────────────────────────────────────────
-    // date: Date; time: "HH:MM" or "" (all day); minutes: duration
+    // date: Date; start/end: "HH:MM" ("" start = all day; "" end = 1 hour)
     property bool adding: adder.running
     signal added(bool ok, string message)
 
-    function add(title, date, time, minutes) {
+    function add(title, date, start, end) {
         if (adder.running || title.trim() === "") return
-        const when = time ? iso(date) + " " + time : iso(date)
+        const when = start ? iso(date) + " " + start : iso(date)
+        // gcalcli takes either --end or --duration
+        const length = !start ? ["--duration", "1", "--allday"]
+                     : end ? ["--end", iso(date) + " " + end]
+                     : ["--duration", "60"]
         // The calendar you own, looked up by gcalcli itself; values go in as
         // arguments, never into the script text
         const script = 'cal=$(gcalcli --nocolor list | awk \'$1=="owner"{ $1=""; sub(/^ +/,""); print; exit }\'); '
                      + 'exec gcalcli --nocolor add --noprompt --default-reminders --calendar "$cal" '
-                     + '--title "$1" --when "$2" --duration "$3" $4'
-        adder.command = ["bash", "-c", script, "qs-calendar-add",
-                         title.trim(), when, String(time ? minutes : 1), time ? "" : "--allday"]
+                     + '--title "$1" --when "$2" "${@:3}"'
+        adder.command = ["bash", "-c", script, "qs-calendar-add", title.trim(), when].concat(length)
         adder.running = true
         adder.month = [date.getFullYear(), date.getMonth()]
     }
