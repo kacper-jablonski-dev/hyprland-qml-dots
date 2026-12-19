@@ -39,8 +39,8 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapCard
-        MemoryCard  { Layout.fillWidth: true; Layout.preferredWidth: 1 }
-        StorageCard { Layout.fillWidth: true; Layout.preferredWidth: 1 }
+        MemoryCard  { Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1 }
+        StorageCard { Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1 }
     }
     NetworkCard {
         Layout.fillWidth: true

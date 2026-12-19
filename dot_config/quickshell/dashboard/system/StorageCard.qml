@@ -1,83 +1,75 @@
 // Copied from quickshell-dots by Juliuszjk (github.com/Juliuszjk/quickshell-dots), AGPL-3.0.
+// Adapted: one bar per drive (System, Games…) instead of a single root gauge.
 import QtQuick
 import QtQuick.Layouts
 import "../../services" as Svc
 import "../../theme.js" as Theme
 
-// StorageCard — root filesystem usage on an open gauge with used / total next to
-// it, after Caelestia's storage card (SystemStats, df every 30 s). Caelestia's
-// disk picker is left out: this machine has one disk.
-
+// StorageCard — every mounted drive with a usage bar and used / total
+// (SystemStats.disks, df every 30 s). Over 90 % the bar turns red.
 Tile {
     id: root
 
-    readonly property color accent: Theme.accent
-    readonly property real  perc:   Svc.SystemStats.diskTotal > 0 ? Svc.SystemStats.diskUsed / Svc.SystemStats.diskTotal : 0
-
-    implicitWidth:  layout.implicitWidth + Theme.padCard * 4
-    implicitHeight: layout.implicitHeight + Theme.padCard * 2
+    implicitHeight: layout.implicitHeight + Theme.padCard * 2 + 8
 
     ColumnLayout {
         id: layout
-        anchors.centerIn: parent
-        spacing: 12
+        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.padCard + 4 }
+        spacing: 14
 
-        CircularProgress {
-            Layout.alignment: Qt.AlignHCenter
-            implicitSize: 112
-            thickness:    8
-            startAngle:   135
-            sweepAngle:   270
-            value:        root.perc
-            fgColour:     root.accent
-            bgColour:     Qt.alpha(root.accent, 0.18)
-
-            Column {
-                anchors.centerIn: parent
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text:           "󰋊"
-                    font.family:    Theme.iconFont
-                    font.pixelSize: 18
-                    color:          root.accent
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text:           Math.round(root.perc * 100) + "%"
-                    font.family:    Theme.textFont
-                    font.pixelSize: 22
-                    font.weight:    700
-                    color:          root.accent
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text:           "Used"
-                    font.family:    Theme.textFont
-                    font.pixelSize: 12
-                    color:          Theme.fgMuted
-                }
-            }
+        RowLayout {
+            spacing: 8
+            Text { text: "\u{F02CA}"; font.family: Theme.iconFont; font.pixelSize: 18; color: Theme.accent }
+            Text { text: "Storage"; font.family: Theme.textFont; font.pixelSize: 15; font.weight: 600; color: Theme.fgMain }
         }
 
-        Column {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 2
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text:           "Storage"
-                font.family:    Theme.textFont
-                font.pixelSize: 15
-                font.weight:    600
-                color:          Theme.fgMain
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Svc.SystemStats.diskTotal > 0
-                    ? Svc.SystemStats.formatBytes(Svc.SystemStats.diskUsed) + " / " + Svc.SystemStats.formatBytes(Svc.SystemStats.diskTotal)
-                    : "…"
-                font.family:    Theme.textFont
-                font.pixelSize: 13
-                color:          root.accent
+        Text {
+            visible: Svc.SystemStats.disks.length === 0
+            text: "…"
+            font.family: Theme.textFont; font.pixelSize: 13; color: Theme.fgMuted
+        }
+
+        Repeater {
+            model: Svc.SystemStats.disks
+            delegate: ColumnLayout {
+                required property var modelData
+                readonly property real perc: modelData.total > 0 ? modelData.used / modelData.total : 0
+                readonly property color barColour: perc > 0.9 ? Theme.accentRed : Theme.accent
+                Layout.fillWidth: true
+                spacing: 5
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        Layout.fillWidth: true
+                        text: modelData.name
+                        elide: Text.ElideRight
+                        font.family: Theme.textFont; font.pixelSize: 13; font.weight: 600
+                        color: Theme.fgMain
+                    }
+                    Text {
+                        text: Math.round(perc * 100) + "%"
+                        font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
+                        color: barColour
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 8
+                    radius: 4
+                    color: Qt.alpha(barColour, 0.18)
+                    Rectangle {
+                        height: parent.height
+                        radius: parent.radius
+                        width: Math.max(parent.height, parent.width * perc)
+                        color: barColour
+                    }
+                }
+                Text {
+                    text: Svc.SystemStats.formatBytes(modelData.used) + " / " + Svc.SystemStats.formatBytes(modelData.total)
+                    font.family: Theme.textFont; font.pixelSize: 11
+                    color: Theme.fgMuted
+                }
             }
         }
     }

@@ -46,8 +46,11 @@ Singleton {
     property real   gpuMemUsed:  0    // MiB
     property real   gpuMemTotal: 0
 
-    property real diskUsed:  0   // bytes
+    property real diskUsed:  0   // bytes (root filesystem)
     property real diskTotal: 0
+    // Every mounted drive once (subvolumes of one partition count once):
+    // [{ name, mount, used, total }], the system drive first
+    property var disks: []
 
     property real netDown:      0   // bytes per second
     property real netUp:        0
@@ -268,13 +271,23 @@ Singleton {
     // ── DISK ──────────────────────────────────────────────────────────────────
     Process {
         id: dfProc
-        command: ["df", "-B1", "--output=size,used", root.diskMount]
+        command: ["sh", "-c", "df -B1 --output=source,target,size,used -x tmpfs -x devtmpfs -x efivarfs -x vfat -x overlay -x squashfs | tail -n +2"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const f = (text.trim().split("\n")[1] || "").trim().split(/\s+/)
-                if (f.length < 2) return
-                root.diskTotal = Number(f[0]) || 0
-                root.diskUsed  = Number(f[1]) || 0
+                const seen = {}, list = []
+                String(text).trim().split("\n").forEach(l => {
+                    const f = l.trim().split(/\s+/)
+                    if (f.length < 4 || seen[f[0]] || !f[0].startsWith("/dev/")) return
+                    seen[f[0]] = true
+                    const mount = f[1]
+                    const base = mount.split("/").pop()
+                    list.push({ mount: mount, total: Number(f[2]) || 0, used: Number(f[3]) || 0,
+                                name: mount === "/" ? "System" : base.charAt(0).toUpperCase() + base.slice(1) })
+                })
+                list.sort((a, b) => (b.mount === "/") - (a.mount === "/") || a.mount.localeCompare(b.mount))
+                root.disks = list
+                const rootDisk = list.find(d => d.mount === "/")
+                if (rootDisk) { root.diskTotal = rootDisk.total; root.diskUsed = rootDisk.used }
             }
         }
     }
