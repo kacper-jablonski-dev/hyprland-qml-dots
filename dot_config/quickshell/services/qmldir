@@ -1,3 +1,4 @@
 module Services
 singleton Hypr 1.0 Hypr.qml
 singleton Wallpaper 1.0 Wallpaper.qml
+singleton Notifications 1.0 Notifications.qml

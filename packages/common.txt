@@ -7,7 +7,6 @@ hyprshutdown
 quickshell
 kitty
 fuzzel
-mako
 wl-clipboard
 cliphist
 grim

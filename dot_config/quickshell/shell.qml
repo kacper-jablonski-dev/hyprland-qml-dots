@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "bar"
 import "wallpaper"
+import "notifications"
 
 ShellRoot {
     // One wallpaper and one bar per connected screen
@@ -15,6 +16,7 @@ ShellRoot {
         model: Quickshell.screens
         Bar {}
     }
+    Popups {}
 
     // matugen rewrites theme.js on a wallpaper change. Quickshell doesn't watch
     // JS imports, so reload the shell when it changes.
