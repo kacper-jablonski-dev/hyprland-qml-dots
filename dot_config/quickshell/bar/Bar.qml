@@ -42,6 +42,7 @@ PanelWindow {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 10
             Tray {}
+            WeatherPill { barWindow: bar }
             Connectivity {}
             Clock { barWindow: bar }
         }
