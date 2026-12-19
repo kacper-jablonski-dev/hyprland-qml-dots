@@ -1,0 +1,12 @@
+singleton Motion 1.0 Motion.qml
+Tile 1.0 Tile.qml
+CircularProgress 1.0 CircularProgress.qml
+ScallopShape 1.0 ScallopShape.qml
+SmoothedValue 1.0 SmoothedValue.qml
+UsageShape 1.0 UsageShape.qml
+Sparkline 1.0 Sparkline.qml
+HeroCard 1.0 HeroCard.qml
+MemoryCard 1.0 MemoryCard.qml
+StorageCard 1.0 StorageCard.qml
+NetworkCard 1.0 NetworkCard.qml
+SystemPage 1.0 SystemPage.qml

@@ -11,6 +11,7 @@ import Quickshell.Hyprland
 //   nightLight: hyprsunset runs while it's on (killed when switched off)
 Singleton {
     id: root
+    property string tab: "home"     // dashboard tab: "home" | "system"; kept between openings
 
     // Screen name the dashboard is open on, "" when closed
     property string openOn: ""
@@ -41,6 +42,8 @@ Singleton {
     IpcHandler {
         target: "dashboard"
         function toggle(): void { root.toggle(Hyprland.focusedMonitor?.name ?? "") }
+        // Open on the System tab (or switch to it)
+        function system(): void { root.tab = "system"; if (root.openOn === "") root.toggle(Hyprland.focusedMonitor?.name ?? "") }
         function silent(): void { Notifications.dnd = !Notifications.dnd }
         function caffeine(): void { root.caffeine = !root.caffeine }
         function night(): void { root.nightLight = !root.nightLight }
