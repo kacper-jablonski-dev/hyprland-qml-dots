@@ -8,6 +8,7 @@ import "wallpaper"
 import "notifications"
 import "osd"
 import "sharepicker"
+import "halogen"
 import "services" as Svc
 
 ShellRoot {
@@ -27,6 +28,12 @@ ShellRoot {
     LazyLoader {
         active: Svc.SharePicker.open
         SharePicker {}
+    }
+
+    // Halogen launcher: only exists while open
+    LazyLoader {
+        active: Svc.Halogen.open
+        Halogen {}
     }
 
     // No "Config reloaded" popup after a successful reload (it piles up while

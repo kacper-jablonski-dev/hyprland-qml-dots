@@ -325,6 +325,8 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- kitty --class yazi yazi"))   -- Yazi
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))   -- float / tile
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/clipboard-pick"))           -- clipboard history (Spotlight later)
+hl.bind(mainMod .. " + D", hl.dsp.global("quickshell:halogen"))                     -- Halogen launcher (Quickshell)
+hl.bind(mainMod .. " + ALT + V", hl.dsp.global("quickshell:halogen-clipboard"))     -- Halogen clipboard (moves to Super+V once approved)
 hl.bind(mainMod .. " + N", hl.dsp.global("quickshell:dashboard"))                   -- dashboard (Quickshell)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
