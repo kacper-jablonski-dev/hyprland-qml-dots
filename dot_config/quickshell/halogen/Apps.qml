@@ -22,12 +22,30 @@ Item {
         }
     }
 
+    // Apps deleted in the KDE Menu Editor (kmenuedit) are not changed on disk:
+    // they are listed under <Exclude> in this menu file, so skip those too
+    property var excluded: []
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/menus/applications-kmenuedit.menu"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const ids = []
+            for (const block of text().match(/<Exclude>[\s\S]*?<\/Exclude>/g) ?? [])
+                for (const f of block.match(/<Filename>[^<]+<\/Filename>/g) ?? [])
+                    ids.push(f.slice(10, -11).replace(/\.desktop$/, ""))
+            root.excluded = ids
+        }
+    }
+
     // Visible entries, one per name
     readonly property var entries: {
         const seen = new Set()
         const out = []
         for (const e of DesktopEntries.applications.values) {
-            if (e.noDisplay || !e.name || seen.has(e.name)) continue
+            if (e.noDisplay || !e.name || seen.has(e.name) || root.excluded.includes(e.id)) continue
             seen.add(e.name)
             out.push(e)
         }
