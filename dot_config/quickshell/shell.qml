@@ -7,6 +7,8 @@ import "bar"
 import "wallpaper"
 import "notifications"
 import "osd"
+import "sharepicker"
+import "services" as Svc
 
 ShellRoot {
     // One wallpaper and one bar per connected screen
@@ -20,6 +22,12 @@ ShellRoot {
     }
     Popups {}
     VolumeOsd {}
+
+    // Screen-sharing picker: only exists while the portal is asking
+    LazyLoader {
+        active: Svc.SharePicker.open
+        SharePicker {}
+    }
 
     // No "Config reloaded" popup after a successful reload (it piles up while
     // editing and on every wallpaper change); the error popup stays.

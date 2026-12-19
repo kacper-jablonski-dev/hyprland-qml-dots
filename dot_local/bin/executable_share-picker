@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# share-picker: screen-sharing picker for xdg-desktop-portal-hyprland
+# (custom_picker_binary in ~/.config/hypr/xdph.conf).
+# xdph passes the choices in XDPH_OUTPUT_SHARING_LIST / XDPH_WINDOW_SHARING_LIST
+# and reads one line back: [SELECTION]<flags>/screen:NAME | window:HANDLE |
+# region:NAME@X,Y,W,H (flag r = the app may keep a restore token).
+# The picker itself is drawn by the running Quickshell (sharepicker/); its
+# answer comes back through a FIFO. Without Quickshell: the stock picker.
+set -uo pipefail
+
+allow_token=false
+for a in "$@"; do [[ "$a" == --allow-token ]] && allow_token=true; done
+
+fifo="${XDG_RUNTIME_DIR:-/tmp}/share-picker.$$"
+mkfifo -m 600 "$fifo" || exec /usr/bin/hyprland-share-picker "$@"
+trap 'rm -f "$fifo"' EXIT
+
+if ! qs ipc call sharepicker pick "$fifo" "$allow_token" \
+        "${XDPH_OUTPUT_SHARING_LIST:-}" "${XDPH_WINDOW_SHARING_LIST:-}" >/dev/null 2>&1; then
+    rm -f "$fifo"
+    exec /usr/bin/hyprland-share-picker "$@"
+fi
+
+# "<flags> <choice>", or "cancel"; give up after 5 minutes
+answer=$(timeout 300 cat "$fifo") || exit 1
+read -r flags choice <<<"$answer"
+[[ -z "${choice:-}" || "$flags" == cancel ]] && exit 1
+[[ "$flags" == - ]] && flags=""
+
+if [[ "$choice" == region ]]; then
+    geom=$(slurp -f "%o@%X,%Y,%W,%H") || exit 1     # Esc cancels
+    choice="region:$geom"
+fi
+printf '[SELECTION]%s/%s\n' "$flags" "$choice"

@@ -1,0 +1,10 @@
+# xdg-desktop-portal-hyprland (screen sharing). Read when the portal starts:
+#   systemctl --user restart xdg-desktop-portal-hyprland
+# Picker: ~/.local/bin/share-picker (Quickshell, live previews; stock picker
+# when Quickshell is not running).
+screencopy {
+    # Picker's "remember this choice" box ticked by default: apps that ask
+    # several times per share (Discord/Vesktop) reuse the first answer.
+    allow_token_by_default = true
+    custom_picker_binary = {{ .chezmoi.homeDir }}/.local/bin/share-picker
+}
