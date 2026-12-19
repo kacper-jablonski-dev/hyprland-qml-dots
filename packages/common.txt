@@ -37,3 +37,5 @@ imagemagick
 tesseract
 tesseract-data-eng
 tesseract-data-pol
+cava
+translate-shell

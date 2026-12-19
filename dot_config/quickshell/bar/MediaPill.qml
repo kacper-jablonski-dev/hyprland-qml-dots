@@ -4,8 +4,8 @@ import Quickshell.Widgets
 import "../theme.js" as Theme
 import "../services" as Svc
 
-// Now playing, in the bar's centre: round cover, "title • artist" and
-// previous / play-pause / next. Click the text to bring the player forward.
+// Now playing, in the bar's centre: round cover, audio bars (cava),
+// "title • artist" and previous / play-pause / next. Click the text to bring the player forward.
 Pill {
     id: pill
     property real maxWidth: 500
@@ -41,10 +41,29 @@ Pill {
             }
         }
 
+        // Audio bars, growing from the middle
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            height: 18
+            spacing: 2
+            Repeater {
+                model: Svc.Visualizer.count
+                Rectangle {
+                    required property int index
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 3; radius: 1.5
+                    height: 3 + 15 * (Svc.Visualizer.bars[index] ?? 0) / Svc.Visualizer.max
+                    color: Theme.accent
+                    opacity: 0.85
+                    Behavior on height { NumberAnimation { duration: 60 } }
+                }
+            }
+        }
+
         Text {
             id: label
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, pill.maxWidth - 24 - 3 * 26 - 50)
+            width: Math.min(implicitWidth, pill.maxWidth - 24 - 48 - 3 * 26 - 60)
             elide: Text.ElideRight
             textFormat: Text.StyledText
             text: {
