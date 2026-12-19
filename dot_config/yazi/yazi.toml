@@ -1,0 +1,9 @@
+# Yazi settings; only what differs from the defaults.
+# Defaults: https://github.com/sxyazi/yazi/blob/main/yazi-config/preset/yazi-default.toml
+# Colours follow matugen through kitty's palette (blue = primary), so no theme.toml.
+
+[mgr]
+linemode      = "size"   # file size on the right of each row
+sort_dir_first = true
+show_hidden   = false     # "." toggles
+scrolloff     = 5

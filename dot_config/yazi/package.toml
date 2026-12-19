@@ -1,0 +1,7 @@
+[[plugin.deps]]
+use = "Juliuszjk/places"
+rev = "c4fed22"
+hash = "802b816a62cf836bc3b2ca43f665f292"
+
+[flavor]
+deps = []

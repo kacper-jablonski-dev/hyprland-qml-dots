@@ -1,0 +1,14 @@
+[[mgr.prepend_keymap]]
+on   = [ "b" ]
+run  = "plugin places"
+desc = "Focus the places column"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "u" ]
+run  = "plugin places -- jump usb"
+desc = "Go to the first mounted removable device"
+
+[[mgr.prepend_keymap]]
+on   = [ "u" ]
+run  = "plugin usage"
+desc = "Disk usage of the hovered folder (biggest entries) or the selection"

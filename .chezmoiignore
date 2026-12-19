@@ -6,3 +6,6 @@ LICENSES/
 
 # Secrets (API keys, location): never in the repo
 .config/quickshell/private.json
+
+# Installed from package.toml by `ya pkg install`, not tracked here
+.config/yazi/plugins/places.yazi

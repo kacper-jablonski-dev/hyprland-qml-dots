@@ -21,3 +21,15 @@ inter-font
 chezmoi
 git
 github-cli
+# Yazi and its previewers
+yazi
+ffmpeg
+7zip
+jq
+poppler
+fd
+ripgrep
+fzf
+zoxide
+resvg
+imagemagick

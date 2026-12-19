@@ -316,6 +316,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh r
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"))
 hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- kitty --class yazi yazi"))   -- Yazi
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))   -- float / tile
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/clipboard-pick"))           -- clipboard history (Spotlight later)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
