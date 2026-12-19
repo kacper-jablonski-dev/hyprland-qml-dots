@@ -157,8 +157,8 @@ PanelWindow {
         if (!/\s/.test(t) && /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(t))
             rows.push({ section: "Web", kind: "web", name: "Open " + t, sub: "In the browser",
                         icon: "", glyph: "󰖟", action: /^https?:/i.test(t) ? t : "https://" + t, extra: "" })
-        rows.push({ section: "Web", kind: "web", name: "Search the web for “" + t + "”", sub: "Google",
-                    icon: "", glyph: "󰍉", action: "https://www.google.com/search?q=" + encodeURIComponent(t), extra: "" })
+        rows.push({ section: "Web", kind: "web", name: "Search the web for “" + t + "”", sub: "Brave Search",
+                    icon: "", glyph: "󰍉", action: "https://search.brave.com/search?q=" + encodeURIComponent(t), extra: "" })
         return rows
     }
 
