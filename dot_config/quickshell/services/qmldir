@@ -9,3 +9,4 @@ singleton Dashboard 1.0 Dashboard.qml
 singleton Recorder 1.0 Recorder.qml
 singleton Visualizer 1.0 Visualizer.qml
 singleton SharePicker 1.0 SharePicker.qml
+singleton Phone 1.0 Phone.qml

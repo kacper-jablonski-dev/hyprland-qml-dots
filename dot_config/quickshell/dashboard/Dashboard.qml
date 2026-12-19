@@ -10,6 +10,7 @@ import "../services" as Svc
 //   header:  uptime, lock / log out / restart / power off (the last three ask twice)
 //   toggles: do not disturb, caffeine (no lock or screen-off), night light, mic
 //   sliders: output and microphone volume
+//   devices: KDE Connect phone/laptop (battery, ring, send file, files, pair)
 //   history: notifications, newest first; × removes one, "Clear" all
 // Clicking outside or Esc closes it. Opening it marks notifications as read.
 PanelWindow {
@@ -43,7 +44,7 @@ PanelWindow {
         uptimeSec = parseFloat(uptimeFile.text()) || 0
     }
     Timer { interval: 60000; repeat: true; running: win.visible; onTriggered: win.tick() }
-    onVisibleChanged: if (visible) { tick(); Svc.Notifications.markRead() }
+    onVisibleChanged: if (visible) { tick(); Svc.Notifications.markRead(); Svc.Phone.refresh() }
     // Arriving while open: already seen
     Connections {
         target: Svc.Notifications
@@ -153,6 +154,17 @@ PanelWindow {
                 spacing: 6
                 VolumeSlider { node: win.sink; icon: "\u{F057E}"; mutedIcon: "\u{F0581}" }
                 VolumeSlider { node: win.source; icon: "\u{F036C}"; mutedIcon: "\u{F036D}" }
+            }
+
+            // KDE Connect devices (only when there are any)
+            Column {
+                visible: Svc.Phone.devices.length > 0
+                width: parent.width
+                spacing: 6
+                Repeater {
+                    model: Svc.Phone.devices
+                    PhoneCard {}
+                }
             }
 
             Rectangle { width: parent.width; height: 1; color: Theme.outline }

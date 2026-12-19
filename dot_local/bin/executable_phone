@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# phone: KDE Connect helper for the Quickshell dashboard.
+#   phone status            JSON: {"devices":[{id,name,type,reachable,paired,
+#                           pairRequested,battery,charging}]}; battery -1 = unknown.
+#                           Lists reachable devices and paired ones.
+#   phone watch             one line per KDE Connect D-Bus signal (for refreshing)
+#   phone ring|send|browse|pair|unpair ID
+#                           ring: find my phone; send: pick files (kdialog) and
+#                           share them; browse: the phone's files in Dolphin.
+set -uo pipefail
+
+svc=org.kde.kdeconnect
+base=/modules/kdeconnect
+dev=org.kde.kdeconnect.device
+
+prop() { timeout 3 qdbus6 "$svc" "$base/devices/$1${3:+/$3}" "$2" 2>/dev/null; }
+
+status() {
+    local first=1 id name type reach paired req batt charging
+    printf '{"devices":['
+    for id in $(timeout 3 qdbus6 "$svc" "$base" org.kde.kdeconnect.daemon.devices 2>/dev/null); do
+        reach=$(prop "$id" $dev.isReachable)
+        paired=$(prop "$id" $dev.isPaired)
+        [[ "$reach" == true || "$paired" == true ]] || continue
+        name=$(prop "$id" $dev.name)
+        type=$(prop "$id" $dev.type)
+        req=$(prop "$id" $dev.isPairRequested)
+        batt=-1; charging=false
+        if [[ "$paired" == true && "$reach" == true ]]; then
+            batt=$(prop "$id" org.kde.kdeconnect.device.battery.charge battery); [[ "$batt" =~ ^-?[0-9]+$ ]] || batt=-1
+            charging=$(prop "$id" org.kde.kdeconnect.device.battery.isCharging battery); [[ "$charging" == true ]] || charging=false
+        fi
+        (( first )) || printf ','
+        first=0
+        jq -cn --arg id "$id" --arg name "$name" --arg type "$type" \
+            --argjson reachable "${reach:-false}" --argjson paired "${paired:-false}" \
+            --argjson req "${req:-false}" --argjson batt "$batt" --argjson charging "$charging" \
+            '{id:$id,name:$name,type:$type,reachable:$reachable,paired:$paired,pairRequested:$req,battery:$batt,charging:$charging}' \
+            | tr -d '\n'
+    done
+    printf ']}\n'
+}
+
+case "${1:-status}" in
+    status) status ;;
+    watch)  exec gdbus monitor --session --dest "$svc" ;;
+    ring)   qdbus6 "$svc" "$base/devices/$2/findmyphone" org.kde.kdeconnect.device.findmyphone.ring >/dev/null ;;
+    pair)   qdbus6 "$svc" "$base/devices/$2" $dev.requestPairing >/dev/null ;;
+    unpair) qdbus6 "$svc" "$base/devices/$2" $dev.unpair >/dev/null ;;
+    browse) exec dolphin "kdeconnect://$2/" ;;
+    send)
+        mapfile -t files < <(kdialog --title "Send to phone" --multiple --separate-output --getopenfilename "$HOME" 2>/dev/null)
+        (( ${#files[@]} )) || exit 0
+        kdeconnect-cli -d "$2" --share "${files[@]}" ;;
+    *) echo "usage: phone status|watch|ring|send|browse|pair|unpair [ID]" >&2; exit 2 ;;
+esac
