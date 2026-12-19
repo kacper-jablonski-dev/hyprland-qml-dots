@@ -6,10 +6,12 @@ import Quickshell.Services.Pipewire
 import "../theme.js" as Theme
 import "../services" as Svc
 import "system"
+import "media"
 
 // The dashboard: drops down from the right end of the bar (bell pill or Super+N).
 //   header:  uptime, lock / log out / restart / power off (the last three ask twice)
-//   tabs:    Home (below) · System (CPU, GPU, memory, disk, network; Tab switches)
+//   tabs:    Home (below) · Media (cover, controls, lyrics) · System (CPU, GPU, memory,
+//            disk, network); Tab / Shift+Tab switch
 //   toggles: do not disturb, caffeine (no lock or screen-off), game mode, night light, mic
 //   sliders: output and microphone volume
 //   devices: KDE Connect phone/laptop (battery, ring, send file, files, pair)
@@ -31,6 +33,11 @@ PanelWindow {
     WlrLayershell.namespace: "shell-dashboard"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
+    readonly property var tabs: ["home", "media", "system"]
+    function cycleTab(d) {
+        const i = tabs.indexOf(Svc.Dashboard.tab)
+        Svc.Dashboard.tab = tabs[((i < 0 ? 0 : i) + d + tabs.length) % tabs.length]
+    }
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
     PwObjectTracker { objects: [win.source] }
@@ -85,8 +92,8 @@ PanelWindow {
         border.color: Theme.border
         focus: true
         Keys.onEscapePressed: Svc.Dashboard.close()
-        Keys.onTabPressed: Svc.Dashboard.tab = Svc.Dashboard.tab === "home" ? "system" : "home"
-        Keys.onBacktabPressed: Svc.Dashboard.tab = Svc.Dashboard.tab === "home" ? "system" : "home"
+        Keys.onTabPressed: win.cycleTab(1)
+        Keys.onBacktabPressed: win.cycleTab(-1)
 
         Column {
             id: content
@@ -126,11 +133,11 @@ PanelWindow {
                 width: parent.width
                 spacing: 6
                 Repeater {
-                    model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }]
+                    model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "media", name: "Media", icon: "\u{F075A}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }]
                     delegate: Rectangle {
                         required property var modelData
                         readonly property bool on: Svc.Dashboard.tab === modelData.id
-                        width: (parent.width - 6) / 2
+                        width: (parent.width - 12) / 3
                         height: 32
                         radius: 16
                         color: on ? Qt.alpha(Theme.accent, 0.18) : (tabMouse.containsMouse ? Theme.subtleFillHover : Theme.subtleFill)
@@ -145,6 +152,14 @@ PanelWindow {
                         MouseArea { id: tabMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Svc.Dashboard.tab = modelData.id }
                     }
                 }
+            }
+
+            // Media tab: exists only while shown
+            Loader {
+                width: parent.width
+                active: win.visible && Svc.Dashboard.tab === "media"
+                visible: active
+                sourceComponent: MediaPage { width: parent?.width ?? 0 }
             }
 
             // System tab: exists (and polls) only while shown

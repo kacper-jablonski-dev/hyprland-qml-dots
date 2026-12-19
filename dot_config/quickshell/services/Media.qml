@@ -8,7 +8,21 @@ import Quickshell.Services.Mpris
 // and Plasma's browser integration); one of them is enough.
 Singleton {
     id: root
-    readonly property var players: Mpris.players.values.filter(p => p.trackTitle !== "")
+    // One per track: Brave's second entry (Plasma's browser integration) shows the
+    // same video, named a little differently (Brave adds " - YouTube" and leaves
+    // the artist out). A title that starts with one already kept counts as the
+    // same; the entry with an artist wins.
+    readonly property var players: {
+        const kept = []
+        const all = Mpris.players.values.slice().sort((a, b) => (b.trackArtist !== "") - (a.trackArtist !== ""))
+        for (const p of all) {
+            const t = p.trackTitle
+            if (t === "") continue
+            if (kept.some(k => t.startsWith(k.trackTitle) || k.trackTitle.startsWith(t))) continue
+            kept.push(p)
+        }
+        return kept
+    }
     property var last: null
 
     readonly property var active: {

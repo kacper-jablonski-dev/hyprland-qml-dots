@@ -15,6 +15,7 @@ My Hyprland + Quickshell desktop, managed with [chezmoi](https://chezmoi.io).
   `services/CalendarService.qml`, `services/UsosService.qml`, `utils/Dates.qml`,
   `gcal`, `usos-plan`), the parts of the Halogen launcher based on his Spotlight,
   the Settings window's layout and controls (`settings/controls`), the
-  wallpaper picker (`wppicker`, `wp-index`), and the dashboard's System tab
-  (`dashboard/system`, `services/SystemStats.qml`).
+  wallpaper picker (`wppicker`, `wp-index`), the dashboard's System tab
+  (`dashboard/system`, `services/SystemStats.qml`), and the Media tab's lyrics and
+  cover (`dashboard/media/LyricList.qml`, `CoverArt.qml`, `services/Lyrics.qml`).
   Each such file says so at the top.
