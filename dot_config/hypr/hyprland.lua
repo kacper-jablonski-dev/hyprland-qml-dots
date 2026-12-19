@@ -422,3 +422,13 @@ hl.layer_rule({
     blur  = true,
     ignore_alpha = 0.3,
 })
+
+-- Windows that should float instead of tiling
+-- Bitwarden's popout from Brave (class = brave-<extension id>-Default)
+hl.window_rule({
+    name   = "float-bitwarden",
+    match  = { class = "^brave-nngceckbapebfimnlniiiahkandclblb-.*$" },
+    float  = true,
+    center = true,
+    size   = "480 680",
+})
