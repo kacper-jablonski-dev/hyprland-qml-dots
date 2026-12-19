@@ -441,6 +441,14 @@ hl.layer_rule({
 
 -- Windows that should float instead of tiling
 -- Bitwarden's popout from Brave (class = brave-<extension id>-Default)
+-- Any fullscreen window keeps the screens on and unlocked (hypridle respects
+-- it): games played with a controller give no keyboard/mouse input
+hl.window_rule({
+    name         = "no-idle-when-fullscreen",
+    match        = { class = ".*" },
+    idle_inhibit = "fullscreen",
+})
+
 hl.window_rule({
     name   = "float-bitwarden",
     match  = { class = "^brave-nngceckbapebfimnlniiiahkandclblb-.*$" },
