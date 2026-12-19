@@ -1,6 +1,7 @@
 import QtQuick
 import "../theme.js" as Theme
 import "../services" as Svc
+import "../utils"
 
 // Add an event to the selected day: title, start – end ("HH:MM").
 // No start = all-day event; start without end = 1 hour.
@@ -25,21 +26,19 @@ Column {
     readonly property bool startOk: valid(start)
     // End needs a start and must come after it
     readonly property bool endOk: valid(end) && (end === "" || (start !== "" && norm(end) > norm(start)))
-    readonly property bool canSave: titleField.input.text.trim() !== "" && startOk && endOk && !Svc.Calendar.adding
+    readonly property bool canSave: titleField.input.text.trim() !== "" && startOk && endOk
 
+    // Queued in the calendar service; the event shows after its refetch, a
+    // failure shows as the calendar error under the day
     function save() {
         if (!canSave) return
-        message = "Saving…"
-        Svc.Calendar.add(titleField.input.text, day, norm(start), norm(end))
-    }
-
-    Connections {
-        target: Svc.Calendar
-        function onAdded(ok, msg) {
-            if (!form.visible) return
-            if (ok) { form.message = ""; form.done() }
-            else form.message = "Could not save: " + msg
-        }
+        const d = Dates.cellDate(day.getFullYear(), day.getMonth(), day.getDate())
+        const s = norm(start)
+        // No end = 1 hour (capped at 23:59)
+        const e = norm(end) || (s ? String(Math.min(23, +s.slice(0, 2) + 1)).padStart(2, "0") + (+s.slice(0, 2) >= 23 ? ":59" : s.slice(2)) : "")
+        if (s) Svc.CalendarService.createEvent(titleField.input.text, d + " " + s, d + " " + e, false, "", "", "")
+        else   Svc.CalendarService.createEvent(titleField.input.text, d, d, true, "", "", "")
+        form.done()
     }
 
     component Field: Rectangle {

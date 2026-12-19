@@ -4,9 +4,11 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../theme.js" as Theme
 import "../services" as Svc
+import "../utils"
 
 // Month calendar that drops down from the clock, with Google Calendar events
-// (gcalcli). Monday first, today in the accent colour, dots under days with
+// (Svc.CalendarService). The window button and a click on an event open the
+// full calendar window on that day. Monday first, today in the accent colour, dots under days with
 // events. Click a day to list its events; "+" adds one to that day.
 // Arrows or the mouse wheel change the month, the title jumps back to today.
 // Clicking outside (or Esc) closes it.
@@ -64,20 +66,25 @@ PanelWindow {
         month = today.getMonth()
         selected = today
         formOpen = false
-        Svc.Calendar.ensure(year, month)
-        Svc.Calendar.fetch(year, month)            // fresh data on every open
+        Svc.CalendarService.ensureFresh()
     }
     function shift(delta) {
         const d = new Date(year, month + delta, 1)
         year = d.getFullYear()
         month = d.getMonth()
-        Svc.Calendar.ensure(year, month)
     }
     function sameDay(a, b) { return a.toDateString() === b.toDateString() }
+    function iso(d) { return Dates.cellDate(d.getFullYear(), d.getMonth(), d.getDate()) }
+
+    // The full calendar window (Super+K) on a day; this popup closes
+    function openWindow(d) {
+        popup.visible = false
+        Svc.CalendarService.windowRequested(iso(d))
+    }
 
     // 42 cells (6 weeks) starting on the Monday on or before the 1st
     readonly property var cells: {
-        const _ = Svc.Calendar.months            // re-run when events arrive
+        const _ = Svc.CalendarService.events     // re-run when events arrive
         const first = new Date(year, month, 1)
         const offset = (first.getDay() + 6) % 7
         const out = []
@@ -89,14 +96,15 @@ PanelWindow {
                 inMonth: d.getMonth() === month,
                 isToday: sameDay(d, today),
                 weekend: d.getDay() === 0 || d.getDay() === 6,
-                count: d.getMonth() === month ? Svc.Calendar.eventsOn(d).length : 0
+                count: d.getMonth() === month ? Svc.CalendarService.eventsForDate(popup.iso(d)).length : 0
             })
         }
         return out
     }
     readonly property var dayEvents: {
-        const _ = Svc.Calendar.months
-        return Svc.Calendar.eventsOn(selected)
+        const _ = Svc.CalendarService.events
+        return Svc.CalendarService.eventsForDate(iso(selected))
+            .slice().sort((a, b) => a.allDay !== b.allDay ? (a.allDay ? -1 : 1) : a.start - b.start)
     }
 
     Rectangle {
@@ -155,16 +163,33 @@ PanelWindow {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: Svc.Calendar.loading
+                        visible: Svc.CalendarService.loading
                         text: "\u{F0450}"                      // sync
                         font.family: Theme.iconFont; font.pixelSize: 13
                         color: Theme.fgMuted
-                        RotationAnimation on rotation { running: Svc.Calendar.loading; from: 0; to: 360; duration: 1000; loops: Animation.Infinite }
+                        RotationAnimation on rotation { running: Svc.CalendarService.loading; from: 0; to: 360; duration: 1000; loops: Animation.Infinite }
                     }
                 }
                 Row {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 4
+                    // Open the full calendar window on the selected day
+                    Rectangle {
+                        width: 30; height: 30; radius: 15
+                        color: expand.containsMouse ? Theme.bgItemHover : Theme.bgItem
+                        Text {
+                            anchors.centerIn: parent
+                            text: "\u{F03CC}"                  // open in new
+                            font.family: Theme.iconFont; font.pixelSize: 14
+                            color: Theme.fgMain
+                        }
+                        MouseArea {
+                            id: expand
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: popup.openWindow(popup.selected)
+                        }
+                    }
                     Repeater {
                         model: [{ glyph: "\u{F0141}", delta: -1 }, { glyph: "\u{F0142}", delta: 1 }]
                         Rectangle {
@@ -303,12 +328,12 @@ PanelWindow {
 
                 Text {
                     visible: popup.dayEvents.length === 0
-                    text: Svc.Calendar.error !== "" ? "Calendar error: " + Svc.Calendar.error
-                         : Svc.Calendar.loading ? "Loading…" : "No events"
+                    text: Svc.CalendarService.errorMsg !== "" ? "Calendar error: " + Svc.CalendarService.errorMsg
+                         : Svc.CalendarService.loading ? "Loading…" : "No events"
                     width: parent.width
                     wrapMode: Text.Wrap
                     font.family: Theme.textFont; font.pixelSize: 12
-                    color: Svc.Calendar.error !== "" ? Theme.accentRed : Theme.fgMuted
+                    color: Svc.CalendarService.errorMsg !== "" ? Theme.accentRed : Theme.fgMuted
                 }
 
                 Repeater {
@@ -318,15 +343,21 @@ PanelWindow {
                         width: parent.width
                         height: ev.implicitHeight + 16
                         radius: Theme.radiusInner
-                        color: Theme.bgItem
+                        color: evMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem
                         Rectangle { x: 10; y: 10; width: 3; height: parent.height - 20; radius: 1.5; color: Theme.accent }
+                        MouseArea {
+                            id: evMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: popup.openWindow(popup.selected)
+                        }
                         Column {
                             id: ev
                             x: 22; y: 8
                             width: parent.width - 32
                             spacing: 1
                             Text {
-                                text: modelData.allDay ? "All day" : modelData.start + " – " + modelData.end
+                                text: modelData.allDay ? "All day" : modelData.startTime + " – " + modelData.endTime
                                 font.family: Theme.textFont; font.pixelSize: 11; font.weight: 600
                                 color: Theme.accent
                             }

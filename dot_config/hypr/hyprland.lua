@@ -324,6 +324,7 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- kitty --class yazi yazi"))   -- Yazi
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))   -- float / tile
 hl.bind(mainMod .. " + V", hl.dsp.global("quickshell:halogen-clipboard"))       -- clipboard history (Halogen)
+hl.bind(mainMod .. " + K", hl.dsp.global("quickshell:calendar"))                    -- calendar window (Quickshell)
 hl.bind(mainMod .. " + N", hl.dsp.global("quickshell:dashboard"))                   -- dashboard (Quickshell)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -446,6 +447,15 @@ hl.window_rule({
     name         = "no-idle-when-fullscreen",
     match        = { class = ".*" },
     idle_inhibit = "fullscreen",
+})
+
+hl.window_rule({
+    -- Quickshell's calendar window (Super+K): floats, centred, moved by its header
+    name   = "float-calendar",
+    match  = { title = "^quickshell-calendar$" },
+    float  = true,
+    center = true,
+    size   = "1500 1000",
 })
 
 hl.window_rule({

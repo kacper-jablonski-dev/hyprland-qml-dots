@@ -10,4 +10,8 @@ My Hyprland + Quickshell desktop, managed with [chezmoi](https://chezmoi.io).
 - [quickshell-dots](https://github.com/Juliuszjk/quickshell-dots) by Juliuszjk
   (AGPL-3.0), itself based on surface-dots: `theme.js` and its matugen template,
   `utils/Icons.qml`, `utils/AppGlyphs.js`, `assets/app-icons/app-icons.otf`,
-  `services/Hypr.qml` and the bar's workspace pill. Each such file says so at the top.
+  `services/Hypr.qml`, the bar's workspace pill, the calendar window
+  (`calendar/menu`, `calendar/components`, `calendar/editor`,
+  `services/CalendarService.qml`, `services/UsosService.qml`, `utils/Dates.qml`,
+  `gcal`, `usos-plan`) and the parts of the Halogen launcher based on his Spotlight.
+  Each such file says so at the top.

@@ -15,8 +15,8 @@ Pill {
     clickable: true
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
-    readonly property var next: Svc.Calendar.nextEvent
-    readonly property bool soon: next !== null && (next.startsAt - clock.date) <= 15 * 60000
+    readonly property var next: Svc.CalendarService.nextEvent
+    readonly property bool soon: next !== null && (next.start - clock.date.getTime()) <= 15 * 60000
 
     Row {
         spacing: 8
@@ -89,20 +89,20 @@ Pill {
                 readonly property var e: clockPill.next
 
                 Text {
-                    text: !hoverCol.e ? "NEXT 7 DAYS" : hoverCol.e.startsAt <= clock.date ? "NOW" : "NEXT"
+                    text: !hoverCol.e ? "NEXT 7 DAYS" : hoverCol.e.start <= clock.date.getTime() ? "NOW" : "NEXT"
                     font.family: Theme.textFont; font.pixelSize: 10; font.weight: 700; font.letterSpacing: 0.6
                     color: Theme.accent
                 }
                 Text {
                     width: parent.width
-                    text: hoverCol.e ? hoverCol.e.title : (Svc.Calendar.error ? "Calendar: " + Svc.Calendar.error : "Nothing planned")
+                    text: hoverCol.e ? hoverCol.e.title : (Svc.CalendarService.errorMsg ? "Calendar: " + Svc.CalendarService.errorMsg : "Nothing planned")
                     wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
                     font.family: Theme.textFont; font.pixelSize: 14; font.weight: 700
                     color: Theme.fgMain
                 }
                 Text {
                     visible: hoverCol.e !== null
-                    text: hoverCol.e ? hoverCol.e.start + "–" + hoverCol.e.end + "  ·  " + Svc.Calendar.relative(hoverCol.e) : ""
+                    text: hoverCol.e ? hoverCol.e.startTime + "–" + hoverCol.e.endTime + "  ·  " + Svc.CalendarService.relative(hoverCol.e) : ""
                     font.family: Theme.textFont; font.pixelSize: 12; font.weight: 600
                     color: Theme.fgMuted
                 }
@@ -115,9 +115,9 @@ Pill {
                     color: Qt.alpha(Theme.fgMain, 0.62)
                 }
                 Text {
-                    visible: Svc.Calendar.leftToday > 1
+                    visible: Svc.CalendarService.leftToday > 1
                     topPadding: 4
-                    text: "+" + (Svc.Calendar.leftToday - 1) + " more today"
+                    text: "+" + (Svc.CalendarService.leftToday - 1) + " more today"
                     font.family: Theme.textFont; font.pixelSize: 11; font.weight: 600
                     color: Theme.accent
                 }

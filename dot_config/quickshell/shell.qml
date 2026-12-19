@@ -3,12 +3,14 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import "bar"
 import "wallpaper"
 import "notifications"
 import "osd"
 import "sharepicker"
 import "halogen"
+import "calendar/menu" as CalendarWindow
 import "services" as Svc
 
 ShellRoot {
@@ -28,6 +30,42 @@ ShellRoot {
     LazyLoader {
         active: Svc.SharePicker.open
         SharePicker {}
+    }
+
+    // Calendar window (Super+K): exists only while shown. Based on quickshell-dots
+    // by Juliuszjk (AGPL-3.0). qs ipc call calendar toggle | open <yyyy-MM-dd>
+    Loader {
+        id: calendarWindow
+        active: false
+        sourceComponent: CalendarWindow.CalendarMenu {
+            visible: false
+            onVisibleChanged: if (!visible) Qt.callLater(calendarWindow.unloadIfHidden)
+        }
+
+        function unloadIfHidden() { if (item && !item.visible) active = false }
+        function openAt(dateStr)  { active = true; item.openAt(dateStr) }
+        function toggle() {
+            if (active && item.visible) { item.visible = false; return }
+            active = true
+            item.visible = true
+        }
+    }
+
+    Connections {
+        target: Svc.CalendarService
+        function onWindowRequested(dateStr) { calendarWindow.openAt(dateStr) }
+    }
+
+    GlobalShortcut {
+        name: "calendar"
+        description: "Open or close the calendar window"
+        onPressed: calendarWindow.toggle()
+    }
+
+    IpcHandler {
+        target: "calendar"
+        function toggle(): void { calendarWindow.toggle() }
+        function open(date: string): void { calendarWindow.openAt(date) }
     }
 
     // Halogen launcher: only exists while open
