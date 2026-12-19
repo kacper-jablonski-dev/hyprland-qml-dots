@@ -79,7 +79,7 @@ PanelWindow {
     readonly property int cardW:  Math.round(width * 0.3)
     readonly property int cardH:  Math.round(cardW * 9 / 16)
     readonly property int sideW:  Math.round(cardW * 0.18)
-    readonly property int panelW: Math.round(cardW * 1.4)
+    readonly property int panelW: Math.round(cardW * 1.8)    // 1.4 in the original: the Apply/Keep button got cut off
 
     // ── ACTIONS ───────────────────────────────────────────────────────────────
     function dismiss() { dismissed() }
