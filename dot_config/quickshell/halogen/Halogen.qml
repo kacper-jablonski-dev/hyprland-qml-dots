@@ -353,13 +353,13 @@ PanelWindow {
 
                 // Wheel layer over the list: Flickable's own wheel scrolling is slow
                 // and keeps gliding. Takes no buttons and no hover, so clicks, hover
-                // and dragging still reach the rows. A mouse notch moves ~3 rows,
-                // a touchpad scrolls at 2x speed
+                // and dragging still reach the rows. A mouse notch moves ~6 rows,
+                // a touchpad scrolls at 4x speed
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.NoButton
                     onWheel: (e) => {
-                        const dy = e.pixelDelta.y !== 0 ? e.pixelDelta.y * 2 : e.angleDelta.y / 120 * 156
+                        const dy = e.pixelDelta.y !== 0 ? e.pixelDelta.y * 4 : e.angleDelta.y / 120 * 312
                         const top = list.originY
                         const bottom = Math.max(top, top + list.contentHeight - list.height)
                         list.contentY = Math.max(top, Math.min(bottom, list.contentY - dy))
