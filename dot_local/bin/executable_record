@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# record region|screen|stop|toggle
+#   region  select an area (slurp) and record it
+#   screen  record the focused monitor
+#   stop    stop and save the running recording
+#   toggle  stop if recording, else record a region
+# gpu-screen-recorder (VAAPI, near-zero CPU), 60 fps, desktop audio, H.264 + AAC mp4
+# in ~/Videos/Recordings. The bar's recording pill follows the state through
+# `qs ipc call recorder refresh`; its files live in $XDG_RUNTIME_DIR.
+set -euo pipefail
+
+run="${XDG_RUNTIME_DIR:-/tmp}"
+pidfile="$run/record.pid"
+info="$run/record.info"          # "<start epoch> <file>"
+dir="$HOME/Videos/Recordings"
+
+running() { [[ -f "$pidfile" ]] && kill -0 "$(<"$pidfile")" 2>/dev/null; }
+ping_bar() { qs ipc call recorder refresh >/dev/null 2>&1 || true; }
+
+stop() {
+    running || { rm -f "$pidfile" "$info"; ping_bar; return 0; }
+    kill -INT "$(<"$pidfile")"    # SIGINT: gpu-screen-recorder finishes the file
+}
+
+start() {
+    local target=("$@")
+    mkdir -p "$dir"
+    local file="$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+    local log="$run/record.log"
+    (
+        gpu-screen-recorder "${target[@]}" -f 60 -a default_output -k h264 -ac aac -c mp4 \
+            -o "$file" >"$log" 2>&1 &
+        pid=$!
+        echo "$pid" >"$pidfile"
+        echo "$(date +%s) $file" >"$info"
+        ping_bar
+        status=0; wait "$pid" || status=$?
+        rm -f "$pidfile" "$info"
+        ping_bar
+        if [[ -s "$file" ]]; then
+            act=$(notify-send -a "Recorder" -i video-x-generic -A open="Open folder" \
+                "Recording saved" "$(basename "$file")") || true
+            [[ "$act" == open ]] && xdg-open "$dir" >/dev/null 2>&1
+        else
+            notify-send -a "Recorder" -u critical -i dialog-error \
+                "Recording failed" "Exit $status. Log: $log"
+        fi
+    ) </dev/null >/dev/null 2>&1 &
+    disown
+}
+
+case "${1:-toggle}" in
+    stop)   stop ;;
+    toggle) if running; then stop; else "$0" region; fi ;;
+    screen)
+        running && exit 0
+        mon=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
+        start -w "$mon" ;;
+    region)
+        running && exit 0
+        geom=$(slurp -f "%wx%h+%x+%y") || exit 0     # Esc cancels
+        start -w region -region "$geom" ;;
+    *) echo "usage: record region|screen|stop|toggle" >&2; exit 2 ;;
+esac

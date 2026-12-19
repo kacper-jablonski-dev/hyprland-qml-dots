@@ -45,6 +45,7 @@ PanelWindow {
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 10
+            RecordingPill {}
             Tray {}
             WeatherPill { barWindow: bar }
             Connectivity {}

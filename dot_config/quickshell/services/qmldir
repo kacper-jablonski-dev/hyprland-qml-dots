@@ -6,3 +6,4 @@ singleton Calendar 1.0 Calendar.qml
 singleton Media 1.0 Media.qml
 singleton Weather 1.0 Weather.qml
 singleton Dashboard 1.0 Dashboard.qml
+singleton Recorder 1.0 Recorder.qml
