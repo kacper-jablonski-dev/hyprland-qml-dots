@@ -2,7 +2,7 @@
 # translate [--ocr]
 #   highlighted text (primary selection) → translation in a notification and
 #   in the clipboard. --ocr: select a screen area and translate its text.
-# Polish goes to English, every other language to Polish. Uses translate-shell
+# English goes to Polish, every other language to English. Uses translate-shell
 # (Google Translate), so the text is sent to Google.
 set -euo pipefail
 
@@ -24,8 +24,8 @@ fi
 text=${text:0:4000}            # keep requests small
 
 src=$(timeout 10 trans -identify -no-ansi -- "$text" 2>/dev/null | awk '$1=="Code"{print $2; exit}') || true
-target=pl
-[[ "$src" == pl ]] && target=en
+target=en
+[[ "$src" == en ]] && target=pl
 
 if ! out=$(timeout 15 trans -brief -no-ansi ":$target" -- "$text" 2>/dev/null) || [[ -z "$out" ]]; then
     notify -u critical "Translation failed" "No answer from Google Translate (offline?)."
