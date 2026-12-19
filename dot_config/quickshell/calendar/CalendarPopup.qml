@@ -1,5 +1,7 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
 import "../theme.js" as Theme
 import "../services" as Svc
 
@@ -7,19 +9,48 @@ import "../services" as Svc
 // (gcalcli). Monday first, today in the accent colour, dots under days with
 // events. Click a day to list its events; "+" adds one to that day.
 // Arrows or the mouse wheel change the month, the title jumps back to today.
-// Clicking outside closes it (grabFocus).
-PopupWindow {
+// Clicking outside (or Esc) closes it.
+// Its own layer window, not a popup of the bar, so it can take the keyboard
+// for the add-event form without the popup grab closing it.
+PanelWindow {
     id: popup
     required property Item anchorItem
+    required property var barWindow
 
-    anchor.item: anchorItem
-    anchor.edges: Edges.Bottom
-    anchor.gravity: Edges.Bottom
-    anchor.margins.top: 8
-    grabFocus: true
+    screen: barWindow.screen
+    anchors { top: true; right: true }
+    // Under the bar (its exclusive zone), right edge lined up with the clock
+    margins.top: 8
+    margins.right: {
+        const _ = [anchorItem.x, anchorItem.width, barWindow.width, visible]
+        const p = anchorItem.mapToItem(null, anchorItem.width, 0)
+        return Math.max(8, barWindow.width - p.x)
+    }
+    exclusiveZone: 0
     implicitWidth: 340
     implicitHeight: card.implicitHeight
     color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "shell-calendar"
+    // Focusable while open (the focus grab needs it), exclusive while typing
+    WlrLayershell.keyboardFocus: formOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+
+    // Invisible full-screen layer behind the calendar on this monitor: a click
+    // anywhere outside the calendar lands on it and closes the calendar.
+    PanelWindow {
+        screen: popup.screen
+        visible: popup.visible
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.namespace: "qs-click-catcher"
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: popup.visible = false
+        }
+    }
 
     property date today: new Date()
     property int year: today.getFullYear()
@@ -71,6 +102,8 @@ PopupWindow {
     Rectangle {
         id: card
         width: parent.width
+        focus: true
+        Keys.onEscapePressed: popup.visible = false
         implicitHeight: content.implicitHeight + 32
         radius: Theme.radiusOuter
         color: Qt.alpha(Theme.bgCard, 0.97)

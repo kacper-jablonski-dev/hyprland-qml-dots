@@ -76,8 +76,9 @@ Item {
             x: 14; y: 14
             width: 50; height: 50; radius: 25
             readonly property string picture: root.n.image
-                || (root.n.appIcon.startsWith("/") || root.n.appIcon.startsWith("file:")
-                    ? root.n.appIcon : (root.n.appIcon ? Quickshell.iconPath(root.n.appIcon, true) : ""))
+                || (root.n.appIcon.startsWith("/") ? "file://" + root.n.appIcon
+                    : root.n.appIcon.startsWith("file:") ? root.n.appIcon
+                    : (root.n.appIcon ? Quickshell.iconPath(root.n.appIcon, true) : ""))
             color: picture ? "transparent" : Qt.alpha(root.tint, 0.15)
 
             ClippingRectangle {

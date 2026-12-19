@@ -46,12 +46,8 @@ Pill {
     CalendarPopup {
         id: calendar
         anchorItem: clockPill
+        barWindow: clockPill.barWindow
         visible: false
     }
-    // Keyboard for the add-event form
-    Binding {
-        target: clockPill.barWindow
-        property: "wantsKeyboard"
-        value: calendar.visible && calendar.formOpen
-    }
+
 }
