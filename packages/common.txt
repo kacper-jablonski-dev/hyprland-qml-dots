@@ -38,3 +38,7 @@ tesseract-data-eng
 tesseract-data-pol
 cava
 translate-shell
+# Wallpaper colours and the wallpaper picker (wp-index, card masks)
+matugen
+python-pillow
+qt6-5compat

@@ -14,5 +14,6 @@ My Hyprland + Quickshell desktop, managed with [chezmoi](https://chezmoi.io).
   (`calendar/menu`, `calendar/components`, `calendar/editor`,
   `services/CalendarService.qml`, `services/UsosService.qml`, `utils/Dates.qml`,
   `gcal`, `usos-plan`), the parts of the Halogen launcher based on his Spotlight,
-  and the Settings window's layout and controls (`settings/controls`).
+  the Settings window's layout and controls (`settings/controls`), and the
+  wallpaper picker (`wppicker`, `wp-index`).
   Each such file says so at the top.

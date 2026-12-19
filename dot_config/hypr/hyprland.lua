@@ -326,6 +326,7 @@ hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }
 hl.bind(mainMod .. " + V", hl.dsp.global("quickshell:halogen-clipboard"))       -- clipboard history (Halogen)
 hl.bind(mainMod .. " + K", hl.dsp.global("quickshell:calendar"))                    -- calendar window (Quickshell)
 hl.bind(mainMod .. " + I", hl.dsp.global("quickshell:settings"))                    -- settings window (Quickshell)
+hl.bind(mainMod .. " + W", hl.dsp.global("quickshell:wallpaper"))                   -- wallpaper picker (Quickshell)
 hl.bind(mainMod .. " + N", hl.dsp.global("quickshell:dashboard"))                   -- dashboard (Quickshell)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only

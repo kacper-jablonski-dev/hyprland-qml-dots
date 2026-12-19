@@ -12,6 +12,7 @@ import "sharepicker"
 import "halogen"
 import "calendar/menu" as CalendarWindow
 import "settings" as Settings
+import "wppicker" as WpPicker
 import "services" as Svc
 
 ShellRoot {
@@ -95,6 +96,12 @@ ShellRoot {
         target: "settings"
         function toggle(): void { settingsWindow.toggle() }
         function open(page: string): void { settingsWindow.open(page) }
+    }
+
+    // Wallpaper picker (Super+W): only exists while open
+    LazyLoader {
+        active: Svc.WallpaperPicker.open
+        WpPicker.Picker { onDismissed: Svc.WallpaperPicker.close() }
     }
 
     // Halogen launcher: only exists while open
