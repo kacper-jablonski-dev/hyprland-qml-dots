@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# translate [--ocr]
+#   highlighted text (primary selection) → translation in a notification and
+#   in the clipboard. --ocr: select a screen area and translate its text.
+# Polish goes to English, every other language to Polish. Uses translate-shell
+# (Google Translate), so the text is sent to Google.
+set -euo pipefail
+
+notify() { notify-send -a "Translate" -i accessories-dictionary "$@"; }
+escape() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
+
+if [[ "${1:-}" == --ocr ]]; then
+    geom=$(slurp) || exit 0
+    text=$(grim -g "$geom" - | magick - -colorspace Gray -resize 200% png:- \
+        | tesseract - - -l pol+eng 2>/dev/null | tr -s '\n' ' ')
+else
+    text=$(wl-paste --primary --no-newline 2>/dev/null || true)
+fi
+text=$(printf '%s' "$text" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+if [[ -z "$text" ]]; then
+    notify "Nothing to translate" "Highlight some text first (or use the OCR bind)."
+    exit 1
+fi
+text=${text:0:4000}            # keep requests small
+
+src=$(timeout 10 trans -identify -no-ansi -- "$text" 2>/dev/null | awk '$1=="Code"{print $2; exit}') || true
+target=pl
+[[ "$src" == pl ]] && target=en
+
+if ! out=$(timeout 15 trans -brief -no-ansi ":$target" -- "$text" 2>/dev/null) || [[ -z "$out" ]]; then
+    notify -u critical "Translation failed" "No answer from Google Translate (offline?)."
+    exit 1
+fi
+
+printf '%s' "$out" | wl-copy
+notify "${src:-?} → $target  ·  copied" "$(printf '%s' "$out" | head -c 600 | escape)"

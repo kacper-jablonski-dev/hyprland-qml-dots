@@ -316,6 +316,8 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh r
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"))
 hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/ocr"))   -- OCR: area → text in the clipboard
+hl.bind(mainMod .. " + ALT + T",   hl.dsp.exec_cmd("~/.local/bin/translate"))         -- translate highlighted text (pl ↔ en)
+hl.bind(mainMod .. " + CTRL + T",  hl.dsp.exec_cmd("~/.local/bin/translate --ocr"))   -- translate a screen area
 hl.bind(mainMod .. " + R",          hl.dsp.exec_cmd("~/.local/bin/record toggle"))   -- record an area / stop
 hl.bind(mainMod .. " + CTRL + R",   hl.dsp.exec_cmd("~/.local/bin/record screen"))   -- record the focused monitor
 hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("~/.local/bin/colorpick"))       -- colour picker → clipboard
