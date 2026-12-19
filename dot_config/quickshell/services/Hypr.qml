@@ -19,7 +19,7 @@ Singleton {
     property int activeWsId: Hyprland.focusedMonitor?.activeWorkspace?.id ?? 1
     // A special workspace (scratchpad) open on the focused monitor. focusedWorkspace
     // keeps naming the normal workspace under it, so this is read from the monitor
-    readonly property bool specialShown: (Hyprland.focusedMonitor?.lastIpcObject?.specialWorkspace?.name ?? "") !== ""
+    readonly property bool specialShown: Boolean(Hyprland.focusedMonitor?.lastIpcObject?.specialWorkspace?.name)
 
     // Class from the last IPC snapshot, or the Wayland app id
     function classOf(t) { return t?.lastIpcObject?.class || t?.wayland?.appId || "" }
