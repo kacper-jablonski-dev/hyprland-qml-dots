@@ -325,6 +325,18 @@ PanelWindow {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 spacing: 2
+                // Own wheel handling: Flickable's is slow and keeps gliding.
+                // A mouse notch moves ~3 rows, a touchpad scrolls at 2× speed
+                interactive: false
+
+                WheelHandler {
+                    onWheel: (e) => {
+                        const dy = e.pixelDelta.y !== 0 ? e.pixelDelta.y * 2 : e.angleDelta.y / 120 * 156
+                        const top = list.originY
+                        const bottom = Math.max(top, top + list.contentHeight - list.height)
+                        list.contentY = Math.max(top, Math.min(bottom, list.contentY - dy))
+                    }
+                }
 
                 section.property: "section"
                 section.delegate: Text {
