@@ -53,6 +53,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("systemctl --user restart xdg-desktop-portal")
   hl.exec_cmd("uwsm app -- /usr/lib/hyprpolkitagent/hyprpolkitagent")
   hl.exec_cmd("uwsm app -- qs")
+  hl.exec_cmd("uwsm app -- hypridle")   -- lock after 10 min, screens off after 10.5
   -- Clipboard history: record text and images for cliphist
   hl.exec_cmd("uwsm app -- wl-paste --type text --watch cliphist store")
   hl.exec_cmd("uwsm app -- wl-paste --type image --watch cliphist store")   -- Quickshell: bar (and later the rest of the shell)
@@ -238,6 +239,9 @@ hl.config({
     misc = {
         force_default_wallpaper = 0,     -- Quickshell draws the wallpaper
         disable_hyprland_logo   = true,
+        -- If hyprlock ever crashes, it can be started again (from a TTY:
+        -- hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")')
+        allow_session_lock_restore = true,
     },
 })
 
@@ -300,6 +304,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("uwsm stop"))   -- log out (uwsm way)
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))   -- lock
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu))

@@ -14,3 +14,7 @@ post_hook   = 'hyprctl reload >/dev/null'
 input_path  = '~/.config/matugen/templates/kitty-colors.conf'
 output_path = '~/.config/kitty/colors.conf'
 post_hook   = 'pkill -USR1 -x kitty || true'
+
+[templates.hyprlock]
+input_path  = '~/.config/matugen/templates/hyprlock-colors.conf'
+output_path = '~/.config/hypr/hyprlock-colors.conf'
