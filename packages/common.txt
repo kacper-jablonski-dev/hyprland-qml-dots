@@ -33,3 +33,7 @@ fzf
 zoxide
 resvg
 imagemagick
+# OCR (~/.local/bin/ocr)
+tesseract
+tesseract-data-eng
+tesseract-data-pol

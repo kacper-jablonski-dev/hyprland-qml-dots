@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# ocr: select a screen area, read its text (tesseract, Polish + English) and
+# copy it to the clipboard. A notification shows the start of what was read.
+# Esc while selecting cancels. Bound to Super+Shift+T in hyprland.lua.
+set -euo pipefail
+
+geom=$(slurp) || exit 0
+
+# 2x upscale in grey: screen text is small for tesseract, this reads much better
+text=$(grim -g "$geom" - \
+    | magick - -colorspace Gray -resize 200% png:- \
+    | tesseract - - -l pol+eng 2>/dev/null \
+    | sed -e 's/[[:space:]]*$//' -e '/./,$!d' \
+    | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}')   # trim trailing spaces and blank lines at both ends
+
+if [[ -z "$text" ]]; then
+    notify-send -a "OCR" -i scanner "No text found" "Nothing readable in the selected area."
+    exit 1
+fi
+
+printf '%s' "$text" | wl-copy
+preview=$(printf '%s' "$text" | head -c 200 | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+notify-send -a "OCR" -i scanner "Text copied ($(printf '%s' "$text" | wc -w) words)" "$preview"
