@@ -1,0 +1,4 @@
+# Repo-only files: never copied into $HOME
+README.md
+LICENSE
+packages/
