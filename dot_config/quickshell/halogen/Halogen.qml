@@ -316,48 +316,54 @@ PanelWindow {
                 }
             }
 
-            ListView {
-                id: list
+            Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(contentHeight, 470)
+                Layout.preferredHeight: Math.min(list.contentHeight, 470)
                 visible: results.count > 0
-                model: results
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                spacing: 2
-                // Own wheel handling: Flickable's is slow and keeps gliding.
-                // A mouse notch moves ~3 rows, a touchpad scrolls at 2× speed
-                interactive: false
 
-                WheelHandler {
+                ListView {
+                    id: list
+                    anchors.fill: parent
+                    model: results
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    spacing: 2
+                    section.property: "section"
+                    section.delegate: Text {
+                        required property string section
+                        width: ListView.view.width
+                        height: 26
+                        leftPadding: 12
+                        verticalAlignment: Text.AlignBottom
+                        bottomPadding: 4
+                        text: section
+                        font.family: Theme.textFont
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        color: Theme.fgMuted
+                        opacity: 0.8
+                    }
+
+                    delegate: ResultRow {
+                        selected: index === win.selected
+                        onHovered: if (win.mouseLive) win.selected = index
+                        onClicked: win.activate(index)
+                    }
+                }
+
+                // Wheel layer over the list: Flickable's own wheel scrolling is slow
+                // and keeps gliding. Takes no buttons and no hover, so clicks, hover
+                // and dragging still reach the rows. A mouse notch moves ~3 rows,
+                // a touchpad scrolls at 2x speed
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
                     onWheel: (e) => {
                         const dy = e.pixelDelta.y !== 0 ? e.pixelDelta.y * 2 : e.angleDelta.y / 120 * 156
                         const top = list.originY
                         const bottom = Math.max(top, top + list.contentHeight - list.height)
                         list.contentY = Math.max(top, Math.min(bottom, list.contentY - dy))
                     }
-                }
-
-                section.property: "section"
-                section.delegate: Text {
-                    required property string section
-                    width: ListView.view.width
-                    height: 26
-                    leftPadding: 12
-                    verticalAlignment: Text.AlignBottom
-                    bottomPadding: 4
-                    text: section
-                    font.family: Theme.textFont
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                    color: Theme.fgMuted
-                    opacity: 0.8
-                }
-
-                delegate: ResultRow {
-                    selected: index === win.selected
-                    onHovered: if (win.mouseLive) win.selected = index
-                    onClicked: win.activate(index)
                 }
             }
 
