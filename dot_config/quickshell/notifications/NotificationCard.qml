@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import "../theme.js" as Theme
 import "../utils"
+import "../services" as Svc
 
 // One notification, in the bar's style: round icon tile, app name in accent
 // caps, bold summary, dimmed body, action chips, a timeout line at the bottom.
@@ -75,10 +76,7 @@ Item {
             id: tile
             x: 14; y: 14
             width: 50; height: 50; radius: 25
-            readonly property string picture: root.n.image
-                || (root.n.appIcon.startsWith("/") ? "file://" + root.n.appIcon
-                    : root.n.appIcon.startsWith("file:") ? root.n.appIcon
-                    : (root.n.appIcon ? Quickshell.iconPath(root.n.appIcon, true) : ""))
+            readonly property string picture: Svc.Notifications.iconFor(root.n)
             color: picture ? "transparent" : Qt.alpha(root.tint, 0.15)
 
             ClippingRectangle {

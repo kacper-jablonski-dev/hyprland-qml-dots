@@ -45,14 +45,21 @@ Singleton {
     }
     function markRead() { state.unread = 0 }
 
+    // Picture for a notification: its image, else the app icon, else "" (the
+    // cards then draw a bell). Icon names (`notify-send -i name` arrives as
+    // image://icon/name) are looked up in the icon theme first: a missing one
+    // would load as Qt's pink-and-black placeholder instead of failing.
+    function themed(name) { return name ? Quickshell.iconPath(name, true) : "" }
+    function file(p) { return p.startsWith("/") ? "file://" + p : p }
     function iconFor(n) {
         const img = n.image || ""
-        if (img.startsWith("/")) return "file://" + img
-        if (img.startsWith("file:")) return img
+        if (img.startsWith("image://icon/")) {
+            const found = themed(img.slice("image://icon/".length))
+            if (found) return found
+        } else if (img) return file(img)
         const icon = n.appIcon || ""
-        if (icon.startsWith("/")) return "file://" + icon
-        if (icon.startsWith("file:")) return icon
-        return icon ? Quickshell.iconPath(icon, true) : ""
+        if (icon.startsWith("/") || icon.startsWith("file:")) return file(icon)
+        return themed(icon)
     }
 
     function record(n) {
