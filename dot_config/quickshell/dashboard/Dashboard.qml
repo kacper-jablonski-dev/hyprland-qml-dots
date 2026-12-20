@@ -8,10 +8,13 @@ import "../services" as Svc
 import "system"
 import "media"
 
-// The dashboard: drops down from the top centre (bell pill or Super+N).
-//   header:  uptime, lock / log out / restart / power off (the last three ask twice)
-//   tabs:    Home (below) · Media (cover, controls, lyrics) · System (CPU, GPU, memory,
-//            disk, network); Tab / Shift+Tab switch
+// The dashboard: a wide drawer hanging from the top edge of the screen, centred
+// (outline from quickshell-dots by Juliuszjk), opened by the bell pill or Super+N.
+//   header:  date and uptime · tabs · lock / log out / restart / power off (the last
+//            three ask twice)
+//   tabs:    Home (left: toggles, sliders, devices; right: notifications) · Media
+//            (player left, lyrics right) · System (CPU, GPU, memory, disk, network);
+//            Tab / Shift+Tab switch
 //   toggles: do not disturb, caffeine (no lock or screen-off), game mode, night light, mic
 //   sliders: output and microphone volume
 //   devices: KDE Connect phone/laptop (battery, ring, send file, files, pair)
@@ -23,12 +26,14 @@ PanelWindow {
 
     screen: barWindow.screen
     visible: Svc.Dashboard.openOn !== "" && Svc.Dashboard.openOn === barWindow.screen?.name
-    // Top centre, like quickshell-dots' drawer (only the top edge anchored)
+    // Top centre, from the very top edge (only the top edge anchored, over the bar)
     anchors { top: true }
-    margins { top: 8 }
-    exclusiveZone: 0
-    implicitWidth: 380
-    implicitHeight: card.implicitHeight
+    exclusionMode: ExclusionMode.Ignore
+    readonly property int bodyW: 900
+    readonly property int pad: 18
+    readonly property real flare: Theme.radiusOuter
+    implicitWidth: bodyW + 2 * pad + 2 * flare
+    implicitHeight: content.implicitHeight + 2 * pad + 6
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "shell-dashboard"
@@ -54,7 +59,7 @@ PanelWindow {
         uptimeSec = parseFloat(uptimeFile.text()) || 0
     }
     Timer { interval: 60000; repeat: true; running: win.visible; onTriggered: win.tick() }
-    onVisibleChanged: if (visible) { tick(); Svc.Notifications.markRead(); Svc.Phone.refresh() }
+    onVisibleChanged: if (visible) { unfold.restart(); tick(); Svc.Notifications.markRead(); Svc.Phone.refresh() }
     // Arriving while open: already seen
     Connections {
         target: Svc.Notifications
@@ -83,29 +88,42 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    // Unfolds from the top edge on open (the content is clipped to the shape)
+    property real reveal: 0
+    NumberAnimation { id: unfold; target: win; property: "reveal"; from: 0; to: 1; duration: 320; easing.type: Easing.OutCubic }
+
+    Item {
         id: card
-        width: parent.width
-        implicitHeight: content.implicitHeight + 32
-        radius: Theme.radiusOuter
-        color: Qt.alpha(Theme.bgCard, 0.97)
-        border.width: 1
-        border.color: Theme.border
+        anchors.fill: parent
         focus: true
         Keys.onEscapePressed: Svc.Dashboard.close()
         Keys.onTabPressed: win.cycleTab(1)
         Keys.onBacktabPressed: win.cycleTab(-1)
 
+        DrawerBackground {
+            width: parent.width
+            height: parent.height * win.reveal
+            flare: win.flare
+        }
+
+        Item {
+            id: clipper
+            x: win.flare
+            width: parent.width - 2 * win.flare
+            height: parent.height * win.reveal
+            clip: true
+
         Column {
             id: content
-            x: 16; y: 16
-            width: parent.width - 32
+            x: win.pad; y: win.pad
+            width: win.bodyW
             spacing: 16
+            opacity: win.reveal
 
-            // Header: uptime + power buttons
+            // Header: date and uptime · tabs · power buttons
             Item {
                 width: parent.width
-                height: 34
+                height: 36
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
@@ -120,38 +138,36 @@ PanelWindow {
                     }
                 }
                 Row {
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Repeater {
+                        model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "media", name: "Media", icon: "\u{F075A}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }]
+                        delegate: Rectangle {
+                            required property var modelData
+                            readonly property bool on: Svc.Dashboard.tab === modelData.id
+                            width: 120
+                            height: 34
+                            radius: 17
+                            color: on ? Qt.alpha(Theme.accent, 0.18) : (tabMouse.containsMouse ? Theme.subtleFillHover : Theme.subtleFill)
+                            border.width: 1
+                            border.color: on ? Qt.alpha(Theme.accent, 0.45) : "transparent"
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 8
+                                Text { text: modelData.icon; font.family: Theme.iconFont; font.pixelSize: 15; color: on ? Theme.accent : Theme.fgMuted; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: modelData.name; font.family: Theme.textFont; font.pixelSize: 13; font.weight: on ? 700 : 500; color: on ? Theme.accent : Theme.fgMain; anchors.verticalCenter: parent.verticalCenter }
+                            }
+                            MouseArea { id: tabMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Svc.Dashboard.tab = modelData.id }
+                        }
+                    }
+                }
+                Row {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 6
                     PowerButton { icon: "\u{F033E}"; onActivated: Svc.Dashboard.lock() }
                     PowerButton { icon: "\u{F0343}"; confirm: true; onActivated: Svc.Dashboard.logout() }
                     PowerButton { icon: "\u{F0709}"; confirm: true; onActivated: Svc.Dashboard.reboot() }
                     PowerButton { icon: "\u{F0425}"; confirm: true; onActivated: Svc.Dashboard.poweroff() }
-                }
-            }
-
-            // Tabs
-            Row {
-                width: parent.width
-                spacing: 6
-                Repeater {
-                    model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "media", name: "Media", icon: "\u{F075A}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }]
-                    delegate: Rectangle {
-                        required property var modelData
-                        readonly property bool on: Svc.Dashboard.tab === modelData.id
-                        width: (parent.width - 12) / 3
-                        height: 32
-                        radius: 16
-                        color: on ? Qt.alpha(Theme.accent, 0.18) : (tabMouse.containsMouse ? Theme.subtleFillHover : Theme.subtleFill)
-                        border.width: 1
-                        border.color: on ? Qt.alpha(Theme.accent, 0.45) : "transparent"
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 8
-                            Text { text: modelData.icon; font.family: Theme.iconFont; font.pixelSize: 15; color: on ? Theme.accent : Theme.fgMuted; anchors.verticalCenter: parent.verticalCenter }
-                            Text { text: modelData.name; font.family: Theme.textFont; font.pixelSize: 13; font.weight: on ? 700 : 500; color: on ? Theme.accent : Theme.fgMain; anchors.verticalCenter: parent.verticalCenter }
-                        }
-                        MouseArea { id: tabMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Svc.Dashboard.tab = modelData.id }
-                    }
                 }
             }
 
@@ -171,131 +187,144 @@ PanelWindow {
                 sourceComponent: SystemPage { width: parent?.width ?? 0 }
             }
 
-            // Home tab
-            Column {
+            // Home tab: controls left, notifications right
+            Row {
                 visible: Svc.Dashboard.tab === "home"
                 width: parent.width
-                spacing: 16
+                spacing: 24
 
-                // Quick toggles
-                Row {
-                    id: toggles
-                    width: parent.width
-                    spacing: 6
-                    readonly property real cell: (width - 4 * spacing) / 5
-                    Toggle {
-                        width: toggles.cell
-                        icon: Svc.Notifications.dnd ? "\u{F009B}" : "\u{F009A}"
-                        label: "Silent"
-                        on: Svc.Notifications.dnd
-                        onClicked: Svc.Notifications.dnd = !Svc.Notifications.dnd
-                    }
-                    Toggle {
-                        width: toggles.cell
-                        icon: "\u{F0176}"
-                        label: "Caffeine"
-                        on: Svc.Dashboard.caffeine
-                        onClicked: Svc.Dashboard.caffeine = !Svc.Dashboard.caffeine
-                    }
-                    Toggle {
-                        width: toggles.cell
-                        icon: "\u{F0297}"
-                        label: "Game"
-                        on: Svc.GameMode.active
-                        onClicked: Svc.GameMode.toggle()
-                    }
-                    Toggle {
-                        width: toggles.cell
-                        icon: "\u{F0594}"
-                        label: "Night"
-                        on: Svc.Dashboard.nightLight
-                        onClicked: Svc.Dashboard.nightLight = !Svc.Dashboard.nightLight
-                    }
-                    Toggle {
-                        width: toggles.cell
-                        readonly property bool micMuted: win.source?.audio?.muted ?? true
-                        icon: micMuted ? "\u{F036D}" : "\u{F036C}"
-                        label: micMuted ? "Mic off" : "Mic on"
-                        on: !micMuted
-                        onClicked: if (win.source?.audio) win.source.audio.muted = !micMuted
-                    }
-                }
-
-                // Volume
                 Column {
-                    width: parent.width
-                    spacing: 6
-                    VolumeSlider { node: win.sink; icon: "\u{F057E}"; mutedIcon: "\u{F0581}" }
-                    VolumeSlider { node: win.source; icon: "\u{F036C}"; mutedIcon: "\u{F036D}" }
-                }
+                    id: homeLeft
+                    width: 420
+                    spacing: 16
 
-                // KDE Connect devices (only when there are any)
-                Column {
-                    visible: Svc.Phone.devices.length > 0
-                    width: parent.width
-                    spacing: 6
-                    Repeater {
-                        model: Svc.Phone.devices
-                        PhoneCard {}
+                    // Quick toggles
+                    Row {
+                        id: toggles
+                        width: parent.width
+                        spacing: 6
+                        readonly property real cell: (width - 4 * spacing) / 5
+                        Toggle {
+                            width: toggles.cell
+                            icon: Svc.Notifications.dnd ? "\u{F009B}" : "\u{F009A}"
+                            label: "Silent"
+                            on: Svc.Notifications.dnd
+                            onClicked: Svc.Notifications.dnd = !Svc.Notifications.dnd
+                        }
+                        Toggle {
+                            width: toggles.cell
+                            icon: "\u{F0176}"
+                            label: "Caffeine"
+                            on: Svc.Dashboard.caffeine
+                            onClicked: Svc.Dashboard.caffeine = !Svc.Dashboard.caffeine
+                        }
+                        Toggle {
+                            width: toggles.cell
+                            icon: "\u{F0297}"
+                            label: "Game"
+                            on: Svc.GameMode.active
+                            onClicked: Svc.GameMode.toggle()
+                        }
+                        Toggle {
+                            width: toggles.cell
+                            icon: "\u{F0594}"
+                            label: "Night"
+                            on: Svc.Dashboard.nightLight
+                            onClicked: Svc.Dashboard.nightLight = !Svc.Dashboard.nightLight
+                        }
+                        Toggle {
+                            width: toggles.cell
+                            readonly property bool micMuted: win.source?.audio?.muted ?? true
+                            icon: micMuted ? "\u{F036D}" : "\u{F036C}"
+                            label: micMuted ? "Mic off" : "Mic on"
+                            on: !micMuted
+                            onClicked: if (win.source?.audio) win.source.audio.muted = !micMuted
+                        }
+                    }
+
+                    // Volume
+                    Column {
+                        width: parent.width
+                        spacing: 6
+                        VolumeSlider { node: win.sink; icon: "\u{F057E}"; mutedIcon: "\u{F0581}" }
+                        VolumeSlider { node: win.source; icon: "\u{F036C}"; mutedIcon: "\u{F036D}" }
+                    }
+
+                    // KDE Connect devices (only when there are any)
+                    Column {
+                        visible: Svc.Phone.devices.length > 0
+                        width: parent.width
+                        spacing: 6
+                        Repeater {
+                            model: Svc.Phone.devices
+                            PhoneCard {}
+                        }
                     }
                 }
 
-                Rectangle { width: parent.width; height: 1; color: Theme.outline }
+                Rectangle { width: 1; height: Math.max(homeLeft.height, homeRight.height); color: Theme.outline }
 
                 // Notification history
-                Item {
-                    width: parent.width
-                    height: 24
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Notifications" + (Svc.Notifications.history.length ? "  " + Svc.Notifications.history.length : "")
-                        font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
-                        color: Theme.fgMain
-                    }
-                    Rectangle {
-                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        visible: Svc.Notifications.history.length > 0
-                        width: clearLabel.implicitWidth + 20; height: 24; radius: 12
-                        color: clearMouse.containsMouse ? Qt.alpha(Theme.accent, 0.28) : Qt.alpha(Theme.accent, 0.14)
+                Column {
+                    id: homeRight
+                    width: parent.width - homeLeft.width - 1 - 2 * parent.spacing
+                    spacing: 10
+
+                    Item {
+                        width: parent.width
+                        height: 24
                         Text {
-                            id: clearLabel
-                            anchors.centerIn: parent
-                            text: "Clear"
-                            font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
-                            color: Theme.accent
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Notifications" + (Svc.Notifications.history.length ? "  " + Svc.Notifications.history.length : "")
+                            font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
+                            color: Theme.fgMain
                         }
-                        MouseArea {
-                            id: clearMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: Svc.Notifications.clear()
+                        Rectangle {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            visible: Svc.Notifications.history.length > 0
+                            width: clearLabel.implicitWidth + 20; height: 24; radius: 12
+                            color: clearMouse.containsMouse ? Qt.alpha(Theme.accent, 0.28) : Qt.alpha(Theme.accent, 0.14)
+                            Text {
+                                id: clearLabel
+                                anchors.centerIn: parent
+                                text: "Clear"
+                                font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
+                                color: Theme.accent
+                            }
+                            MouseArea {
+                                id: clearMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: Svc.Notifications.clear()
+                            }
                         }
                     }
-                }
 
-                Text {
-                    visible: Svc.Notifications.history.length === 0
-                    width: parent.width
-                    topPadding: 8; bottomPadding: 12
-                    horizontalAlignment: Text.AlignHCenter
-                    text: Svc.Notifications.dnd ? "Nothing yet. Silent mode is on." : "No notifications"
-                    font.family: Theme.textFont; font.pixelSize: 12
-                    color: Theme.fgMuted
-                }
+                    Text {
+                        visible: Svc.Notifications.history.length === 0
+                        width: parent.width
+                        topPadding: 40; bottomPadding: 40
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Svc.Notifications.dnd ? "Nothing yet. Silent mode is on." : "No notifications"
+                        font.family: Theme.textFont; font.pixelSize: 12
+                        color: Theme.fgMuted
+                    }
 
-                ListView {
-                    id: list
-                    visible: count > 0
-                    width: parent.width
-                    // Grows with the list up to most of the screen, then scrolls
-                    height: Math.min(contentHeight, (win.screen?.height ?? 1200) - 420)
-                    clip: true
-                    spacing: 6
-                    boundsBehavior: Flickable.StopAtBounds
-                    model: Svc.Notifications.history
-                    delegate: HistoryItem { now: win.now }
+                    ListView {
+                        id: list
+                        visible: count > 0
+                        width: parent.width
+                        // Grows with the list up to most of the screen, then scrolls
+                        height: Math.min(contentHeight, Math.max(homeLeft.height, (win.screen?.height ?? 1200) * 0.55))
+                        clip: true
+                        spacing: 6
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: Svc.Notifications.history
+                        delegate: HistoryItem { now: win.now }
+                    }
                 }
             }
+        }
         }
     }
 }
