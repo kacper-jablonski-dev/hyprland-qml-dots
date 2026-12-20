@@ -7,13 +7,15 @@ import "../theme.js" as Theme
 import "../services" as Svc
 import "system"
 import "media"
+import "weather"
 
 // The dashboard: a wide drawer hanging from the top edge of the screen, centred
 // (outline from quickshell-dots by Juliuszjk), opened by the bell pill or Super+N.
 //   header:  date and uptime · tabs · lock / log out / restart / power off (the last
 //            three ask twice)
 //   tabs:    Home (left: toggles, sliders, devices; right: notifications) · Media
-//            (player left, lyrics right) · System (CPU, GPU, memory, disk, network);
+//            (player left, lyrics right) · System (CPU, GPU, memory, disk, network) ·
+//            Weather (now, next 24 h, 5-day curve);
 //            Tab / Shift+Tab switch
 //   toggles: do not disturb, caffeine (no lock or screen-off), game mode, night light, mic
 //   sliders: output and microphone volume
@@ -39,7 +41,7 @@ PanelWindow {
     WlrLayershell.namespace: "shell-dashboard"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-    readonly property var tabs: ["home", "media", "system"]
+    readonly property var tabs: ["home", "media", "system", "weather"]
     function cycleTab(d) {
         const i = tabs.indexOf(Svc.Dashboard.tab)
         Svc.Dashboard.tab = tabs[((i < 0 ? 0 : i) + d + tabs.length) % tabs.length]
@@ -141,7 +143,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     spacing: 6
                     Repeater {
-                        model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "media", name: "Media", icon: "\u{F075A}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }]
+                        model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "media", name: "Media", icon: "\u{F075A}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }, { id: "weather", name: "Weather", icon: "\u{F0590}" }]
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool on: Svc.Dashboard.tab === modelData.id
@@ -185,6 +187,14 @@ PanelWindow {
                 active: win.visible && Svc.Dashboard.tab === "system"
                 visible: active
                 sourceComponent: SystemPage { width: parent?.width ?? 0 }
+            }
+
+            // Weather tab: exists only while shown
+            Loader {
+                width: parent.width
+                active: win.visible && Svc.Dashboard.tab === "weather"
+                visible: active
+                sourceComponent: WeatherPage { width: parent?.width ?? 0 }
             }
 
             // Home tab: controls left, notifications right

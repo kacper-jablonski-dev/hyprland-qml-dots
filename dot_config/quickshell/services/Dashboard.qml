@@ -11,7 +11,7 @@ import Quickshell.Hyprland
 //   nightLight: hyprsunset runs while it's on (killed when switched off)
 Singleton {
     id: root
-    property string tab: "home"     // dashboard tab: "home" | "media" | "system"; kept between openings
+    property string tab: "home"     // dashboard tab: "home" | "media" | "system" | "weather"; kept between openings
     // Media tab: the player picked there, else the playing one, else the first
     property var chosenPlayer: null
     readonly property var player: (chosenPlayer && Media.players.includes(chosenPlayer)) ? chosenPlayer
@@ -34,6 +34,12 @@ Singleton {
         openOn = openOn === screenName ? "" : screenName
     }
     function close() { openOn = "" }
+    // Open on a tab (the weather pill, IPC); on that tab already: close
+    function openTab(name, screenName) {
+        if (openOn === screenName && tab === name) { openOn = ""; return }
+        tab = name
+        openOn = screenName
+    }
 
     // Super+N: open on the focused monitor (or close)
     GlobalShortcut {
@@ -49,6 +55,7 @@ Singleton {
         // Open on the System tab (or switch to it)
         function media(): void { root.tab = "media"; if (root.openOn === "") root.toggle(Hyprland.focusedMonitor?.name ?? "") }
         function system(): void { root.tab = "system"; if (root.openOn === "") root.toggle(Hyprland.focusedMonitor?.name ?? "") }
+        function weather(): void { root.tab = "weather"; if (root.openOn === "") root.toggle(Hyprland.focusedMonitor?.name ?? "") }
         function silent(): void { Notifications.dnd = !Notifications.dnd }
         function caffeine(): void { root.caffeine = !root.caffeine }
         function night(): void { root.nightLight = !root.nightLight }

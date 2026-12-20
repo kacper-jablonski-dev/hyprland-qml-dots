@@ -1,9 +1,8 @@
 import QtQuick
 import "../theme.js" as Theme
 import "../services" as Svc
-import "../weather"
 
-// Weather icon and temperature; click for details and the forecast.
+// Weather icon and temperature; click for the dashboard's Weather tab.
 Pill {
     id: pill
     required property var barWindow
@@ -32,16 +31,7 @@ Pill {
         onPressed: pill.pressed = true
         onReleased: pill.pressed = false
         onCanceled: pill.pressed = false
-        onClicked: {
-            if (!popup.visible) Svc.Weather.refresh()
-            popup.visible = !popup.visible
-        }
-    }
-
-    WeatherPopup {
-        id: popup
-        anchorItem: pill
-        barWindow: pill.barWindow
-        visible: false
+        // Opens the dashboard's Weather tab on this monitor
+        onClicked: Svc.Dashboard.openTab("weather", pill.barWindow.screen?.name ?? "")
     }
 }

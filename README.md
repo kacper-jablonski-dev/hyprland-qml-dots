@@ -17,6 +17,7 @@ My Hyprland + Quickshell desktop, managed with [chezmoi](https://chezmoi.io).
   the Settings window's layout and controls (`settings/controls`), the
   wallpaper picker (`wppicker`, `wp-index`), the dashboard's System tab
   (`dashboard/system`, `services/SystemStats.qml`), the dashboard's drawer outline
-  (`dashboard/DrawerBackground.qml`), and the Media tab's lyrics and
+  (`dashboard/DrawerBackground.qml`), the Weather tab's layout and forecast curve
+  (`dashboard/weather`), and the Media tab's lyrics and
   cover (`dashboard/media/LyricList.qml`, `CoverArt.qml`, `services/Lyrics.qml`).
   Each such file says so at the top.
