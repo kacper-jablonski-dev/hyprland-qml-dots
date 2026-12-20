@@ -322,6 +322,7 @@ hl.bind(mainMod .. " + CTRL + R",   hl.dsp.exec_cmd("~/.local/bin/record screen"
 hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("~/.local/bin/colorpick"))       -- colour picker → clipboard
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- kitty --class yazi yazi"))   -- Yazi
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("uwsm app -- \"$(xdg-settings get default-web-browser)\""))   -- default browser
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))   -- float / tile
 hl.bind(mainMod .. " + V", hl.dsp.global("quickshell:halogen-clipboard"))       -- clipboard history (Halogen)
 hl.bind(mainMod .. " + K", hl.dsp.global("quickshell:calendar"))                    -- calendar window (Quickshell)
