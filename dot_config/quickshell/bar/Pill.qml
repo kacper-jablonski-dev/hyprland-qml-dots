@@ -36,4 +36,14 @@ Item {
         width: childrenRect.width
         height: childrenRect.height
     }
+
+    // A pill's MouseAreas are declared with its content, so they land in `inner`
+    // (only as big as the text and icon) while the hover tint covers the whole
+    // pill: move them onto the pill itself, so the padding clicks too.
+    // `anchors.fill: parent` then follows the new parent.
+    Component.onCompleted: {
+        for (const c of inner.children.slice())
+            if (c.hasOwnProperty("acceptedButtons") && c.hasOwnProperty("containsMouse"))
+                c.parent = pill
+    }
 }
