@@ -8,12 +8,14 @@ import "../services" as Svc
 import "system"
 import "media"
 import "weather"
+import "../calendar"
 
 // The dashboard: a wide drawer hanging from the top edge of the screen, centred
 // (outline from quickshell-dots by Juliuszjk), opened by the bell pill or Super+N.
 //   header:  date and uptime · tabs · lock / log out / restart / power off (the last
 //            three ask twice)
-//   tabs:    Home (left: toggles, sliders, devices; right: notifications) · Media
+//   tabs:    Home (left: toggles, sliders, devices, notifications; right: month
+//            calendar with the day's events) · Media
 //            (player left, lyrics right) · System (CPU, GPU, memory, disk, network) ·
 //            Weather (now, next 24 h, 5-day curve);
 //            Tab / Shift+Tab switch
@@ -197,7 +199,7 @@ PanelWindow {
                 sourceComponent: WeatherPage { width: parent?.width ?? 0 }
             }
 
-            // Home tab: controls left, notifications right
+            // Home tab: controls and notifications left, calendar right
             Row {
                 visible: Svc.Dashboard.tab === "home"
                 width: parent.width
@@ -205,7 +207,7 @@ PanelWindow {
 
                 Column {
                     id: homeLeft
-                    width: 420
+                    width: parent.width - calendarCol.width - parent.spacing
                     spacing: 16
 
                     // Quick toggles
@@ -270,14 +272,13 @@ PanelWindow {
                             PhoneCard {}
                         }
                     }
-                }
 
-                Rectangle { width: 1; height: Math.max(homeLeft.height, homeRight.height); color: Theme.outline }
+                    Rectangle { width: parent.width; height: 1; color: Theme.outline }
 
-                // Notification history
-                Column {
+                    // Notification history
+                    Column {
                     id: homeRight
-                    width: parent.width - homeLeft.width - 1 - 2 * parent.spacing
+                    width: parent.width
                     spacing: 10
 
                     Item {
@@ -325,13 +326,19 @@ PanelWindow {
                         visible: count > 0
                         width: parent.width
                         // Grows with the list up to most of the screen, then scrolls
-                        height: Math.min(contentHeight, Math.max(homeLeft.height, (win.screen?.height ?? 1200) * 0.55))
+                        height: Math.min(contentHeight, Math.max(220, calendarCol.height - homeRight.y - 34))
                         clip: true
                         spacing: 6
                         boundsBehavior: Flickable.StopAtBounds
                         model: Svc.Notifications.history
                         delegate: HistoryItem { now: win.now }
                     }
+                }
+                }
+
+                CalendarCard {
+                    id: calendarCol
+                    width: 356
                 }
             }
         }

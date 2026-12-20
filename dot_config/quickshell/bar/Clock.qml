@@ -1,11 +1,10 @@
 import QtQuick
 import Quickshell
 import "../theme.js" as Theme
-import "../calendar"
 import "../services" as Svc
 
 // "Sat, Dec 19 • 19:05": date in the accent colour, bold time.
-// Click: month calendar below the clock.
+// Click: the dashboard's Home tab, with the month calendar.
 // Hover: the running or next Google Calendar event (7 days ahead). A dot
 // before the date: an event is running or starts within 15 minutes.
 Pill {
@@ -49,13 +48,11 @@ Pill {
         onPressed: clockPill.pressed = true
         onReleased: clockPill.pressed = false
         onCanceled: clockPill.pressed = false
-        onClicked: {
-            if (!calendar.visible) calendar.reset()
-            calendar.visible = !calendar.visible
-        }
+        // Opens the dashboard's Home tab (month calendar) on this monitor
+        onClicked: Svc.Dashboard.openTab("home", clockPill.barWindow.screen?.name ?? "")
     }
 
-    // Hover card, after a short delay, not while the calendar is open
+    // Hover card, after a short delay, not while the dashboard is open
     property bool hoverShown: false
     Timer { id: hoverDelay; interval: 400; onTriggered: clockPill.hoverShown = true }
     onHoveredChanged: {
@@ -69,7 +66,7 @@ Pill {
         anchor.rect { x: clockPill.width; y: clockPill.height + 8; width: 1; height: 1 }
         anchor.edges: Edges.Top | Edges.Left
         anchor.gravity: Edges.Bottom | Edges.Left
-        visible: clockPill.hoverShown && !calendar.visible
+        visible: clockPill.hoverShown && Svc.Dashboard.openOn === ""
         implicitWidth: 300
         implicitHeight: hoverCol.implicitHeight + 28
         color: "transparent"
@@ -125,11 +122,5 @@ Pill {
         }
     }
 
-    CalendarPopup {
-        id: calendar
-        anchorItem: clockPill
-        barWindow: clockPill.barWindow
-        visible: false
-    }
 
 }

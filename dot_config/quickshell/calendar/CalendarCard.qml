@@ -1,58 +1,19 @@
 import QtQuick
-import Quickshell
-import Quickshell.Wayland
-import Quickshell.Hyprland
 import "../theme.js" as Theme
 import "../services" as Svc
 import "../utils"
 
-// Month calendar that drops down from the clock, with Google Calendar events
-// (Svc.CalendarService). The window button and a click on an event open the
-// full calendar window on that day. Monday first, today in the accent colour, dots under days with
-// events. Click a day to list its events; "+" adds one to that day.
-// Arrows or the mouse wheel change the month, the title jumps back to today.
-// Clicking outside (or Esc) closes it.
-// Its own layer window, not a popup of the bar, so it can take the keyboard
-// for the add-event form without the popup grab closing it.
-PanelWindow {
+// Month calendar for the dashboard's Home tab, with Google Calendar / USOS
+// events (Svc.CalendarService). Monday first, today in the accent colour, dots
+// under days with events. Click a day to list its events; "+" adds one to that
+// day. Arrows or the mouse wheel change the month, the title jumps back to
+// today. The window button and a click on an event open the full calendar
+// window (Super+K) on that day.
+Item {
     id: popup
-    required property Item anchorItem
-    required property var barWindow
-
-    screen: barWindow.screen
-    anchors { top: true; right: true }
-    // Under the bar (its exclusive zone), right edge lined up with the clock
-    margins.top: 8
-    margins.right: {
-        const _ = [anchorItem.x, anchorItem.width, barWindow.width, visible]
-        const p = anchorItem.mapToItem(null, anchorItem.width, 0)
-        return Math.max(8, barWindow.width - p.x)
-    }
-    exclusiveZone: 0
-    implicitWidth: 340
     implicitHeight: card.implicitHeight
-    color: "transparent"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-calendar"
-    // Focusable while open (the focus grab needs it), exclusive while typing
-    WlrLayershell.keyboardFocus: formOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
-    // Invisible full-screen layer behind the calendar on this monitor: a click
-    // anywhere outside the calendar lands on it and closes the calendar.
-    PanelWindow {
-        screen: popup.screen
-        visible: popup.visible
-        anchors { top: true; bottom: true; left: true; right: true }
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.namespace: "qs-click-catcher"
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onPressed: popup.visible = false
-        }
-    }
+    Component.onCompleted: reset()
 
     property date today: new Date()
     property int year: today.getFullYear()
@@ -78,7 +39,7 @@ PanelWindow {
 
     // The full calendar window (Super+K) on a day; this popup closes
     function openWindow(d) {
-        popup.visible = false
+        Svc.Dashboard.close()
         Svc.CalendarService.windowRequested(iso(d))
     }
 
@@ -110,13 +71,9 @@ PanelWindow {
     Rectangle {
         id: card
         width: parent.width
-        focus: true
-        Keys.onEscapePressed: popup.visible = false
         implicitHeight: content.implicitHeight + 32
         radius: Theme.radiusOuter
-        color: Qt.alpha(Theme.bgCard, 0.97)
-        border.width: 1
-        border.color: Theme.border
+        color: Theme.subtleFill
 
         WheelHandler {
             onWheel: event => popup.shift(event.angleDelta.y > 0 ? -1 : 1)
@@ -127,21 +84,6 @@ PanelWindow {
             x: 16; y: 16
             width: parent.width - 32
             spacing: 12
-
-            // Today, large
-            Column {
-                spacing: 2
-                Text {
-                    text: Qt.formatDate(popup.today, "dddd")
-                    font.family: Theme.textFont; font.pixelSize: 13; font.weight: 600
-                    color: Theme.accent
-                }
-                Text {
-                    text: Qt.formatDate(popup.today, "d MMMM yyyy")
-                    font.family: Theme.textFont; font.pixelSize: 22; font.weight: 800
-                    color: Theme.fgMain
-                }
-            }
 
             // Month header: title (click = today), loading mark, arrows
             Item {
