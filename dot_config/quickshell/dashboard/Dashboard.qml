@@ -8,7 +8,7 @@ import "../services" as Svc
 import "system"
 import "media"
 
-// The dashboard: drops down from the right end of the bar (bell pill or Super+N).
+// The dashboard: drops down from the top centre (bell pill or Super+N).
 //   header:  uptime, lock / log out / restart / power off (the last three ask twice)
 //   tabs:    Home (below) · Media (cover, controls, lyrics) · System (CPU, GPU, memory,
 //            disk, network); Tab / Shift+Tab switch
@@ -23,8 +23,9 @@ PanelWindow {
 
     screen: barWindow.screen
     visible: Svc.Dashboard.openOn !== "" && Svc.Dashboard.openOn === barWindow.screen?.name
-    anchors { top: true; right: true }
-    margins { top: 8; right: 12 }
+    // Top centre, like quickshell-dots' drawer (only the top edge anchored)
+    anchors { top: true }
+    margins { top: 8 }
     exclusiveZone: 0
     implicitWidth: 380
     implicitHeight: card.implicitHeight
