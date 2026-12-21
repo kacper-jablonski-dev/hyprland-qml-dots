@@ -16,3 +16,10 @@ for i = 1, 9 do
         default   = (i % 3 == 1),
     })
 end
+
+-- Mouse: flat acceleration, as set in Plasma (kcminputrc PointerAccelerationProfile=1).
+-- libinput's default is "adaptive", which speeds up fast movements.
+hl.device({
+    name          = "keychron-keychron-ultra-link-8k",
+    accel_profile = "flat",
+})

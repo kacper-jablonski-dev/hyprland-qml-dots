@@ -12,3 +12,8 @@ desc = "Go to the first mounted removable device"
 on   = [ "u" ]
 run  = "plugin usage"
 desc = "Disk usage of the hovered folder (biggest entries) or the selection"
+
+[[mgr.prepend_keymap]]
+on   = [ "c", "i" ]
+run  = '''shell -- case %h in *.png|*.PNG) wl-copy -t image/png < %h ;; *) vips copy %h .png | wl-copy -t image/png ;; esac'''
+desc = "Copy the hovered image to the clipboard (paste into Discord, browsers…)"
