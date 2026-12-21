@@ -11,7 +11,8 @@ import "../services" as Svc
 // open starts clean.
 // Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard "),
 // Emoji (/e  or "emoji "), Web (?), SSH (/s  or "ssh "), Timers (/t  or
-// "timer "). "x/" works like "/x ". Tab / Shift+Tab cycle them, Backspace on
+// "timer "). "x/" works like "/x ". "/h", "h/" or "help" lists all of them
+// (Enter switches). Tab / Shift+Tab cycle them, Backspace on
 // an empty field goes back to All. All also lists power actions and tools
 // ("System"), SSH hosts from ~/.ssh/config, a few emoji and a web search row
 // at the end.
@@ -71,6 +72,7 @@ PanelWindow {
     System { id: sys }
     TimerRows { id: timerRows }
     Ssh { id: ssh }
+
     // Time left in the timer list counts down while it is shown
     Timer {
         interval: 1000; repeat: true
@@ -111,7 +113,9 @@ PanelWindow {
                         icon: "accessories-calculator", glyph: "󰪚", action: calcNumber(calc.result), extra: "" })
         }
 
-        if (mode === "") {
+        if (mode === "" && ["/h", "h/", "help", "/help"].includes(q.trim())) {
+            rows = helpRows()
+        } else if (mode === "") {
             if (q.trim() === "") {
                 // Open windows first (a quick switcher), then the most used apps
                 rows = rows.concat(wins.search("", 8), apps.search("", 6))
@@ -183,6 +187,31 @@ PanelWindow {
         return rows
     }
 
+    // "/h": every mode with its prefixes (Enter switches to it), then the other
+    // things All understands and the keys
+    readonly property var helpModes: ({
+        a: ["a/  ·  /a ", "installed apps, most used first"],
+        w: ["w/  ·  /w ", "open windows, Enter focuses"],
+        c: ["c/  ·  clipboard ", "clipboard history, ⇧Del removes an entry"],
+        e: ["e/  ·  emoji ", "emoji, Enter copies"],
+        "?": ["?", "web search; an address opens directly"],
+        s: ["s/  ·  ssh ", "hosts from ~/.ssh/config, or user@host"],
+        t: ["t/  ·  timer ", "10m tea · 1h30m · 14:30 meeting; Enter on one cancels"]
+    })
+    function helpRows() {
+        const rows = modes.filter(m => m.key !== "").map(m => ({
+            section: "Modes", kind: "goto_mode", name: m.name + "   " + helpModes[m.key][0],
+            sub: helpModes[m.key][1], icon: "", glyph: m.glyph, action: m.key, extra: "" }))
+        const more = [
+            ["Calculator", "type a sum (2+2, 20% of 80, 10 usd to pln); = in front forces it", "󰪚"],
+            ["Power, tools", "type power or tools to list them all; reboot / shut down ask twice", "󰐥"],
+            ["Keys", "Tab / ⇧Tab switch mode · Backspace on empty: back to All · Esc closes", "\u{F030C}"],
+            ["Shortcuts", "Super+Space Halogen · Super+V clipboard · click the timer chip: timers", "\u{F030C}"]
+        ]
+        return rows.concat(more.map(x => ({ section: "Also", kind: "hint", name: x[0], sub: x[1],
+                                            icon: "", glyph: x[2], action: "", extra: "" })))
+    }
+
     // The query as qalc gets it: without a leading "="
     function calcText(t) { return t.trim().replace(/^=\s*/, "") }
 
@@ -223,6 +252,11 @@ PanelWindow {
             Svc.Timers.cancel(Number(action))
             return
         case "hint": return
+        case "goto_mode":
+            mode = action
+            field.text = ""
+            return
+
         case "power":
             // Reboot, shut down, log out, suspend: the first Enter only arms it
             if (extra === "confirm" && armed !== action) {
@@ -388,7 +422,7 @@ PanelWindow {
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: win.mode === "c" ? "⇧Del remove · Tab" : "Tab"
+                    text: (win.mode === "c" ? "⇧Del remove · " : "") + "Tab · /h help"
                     font.family: Theme.textFont
                     font.pixelSize: 11
                     color: Theme.fgMuted
