@@ -361,8 +361,14 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Every press (left / right / middle) tells Quickshell, which closes its open
 -- popups when the press is outside them. Non-consuming: the click still goes
 -- to whatever is under the cursor (close and act, not close only).
+-- Not while slurp's selection overlay (screenshots, OCR) is up: the press that
+-- starts the selection would close the popup you are trying to capture.
 for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
-    hl.bind(button, hl.dsp.global("quickshell:outside-click"), { non_consuming = true })
+    hl.bind(button, function()
+        if #hl.get_layers({ namespace = "selection" }) == 0 then
+            hl.dispatch(hl.dsp.global("quickshell:outside-click"))
+        end
+    end, { non_consuming = true })
 end
 
 -- Caps / Num Lock: tell Quickshell (toast). Binds on lock keys never fire
