@@ -22,3 +22,4 @@ singleton Drives 1.0 Drives.qml
 singleton DrivesIpc 1.0 DrivesIpc.qml
 singleton OutsideClick 1.0 OutsideClick.qml
 singleton Toasts 1.0 Toasts.qml
+singleton TrayHidden 1.0 TrayHidden.qml
