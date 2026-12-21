@@ -79,7 +79,7 @@ ShellRoot {
     }
 
     // Settings window (Super+I): exists only while shown.
-    // qs ipc call settings toggle | open look|input|idle|audio
+    // qs ipc call settings toggle | open look|input|idle|audio|monitors
     Loader {
         id: settingsWindow
         active: false

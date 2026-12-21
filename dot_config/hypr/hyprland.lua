@@ -467,6 +467,13 @@ if not host then
 end
 if host then require("hosts." .. host) end
 
+-- Monitor layout saved by Quickshell's Settings window (Monitors page), if any:
+-- after the host file, so it wins. Delete the file to go back to hosts/*.lua.
+do
+    local chunk = loadfile(os.getenv("HOME") .. "/.config/hypr/monitors.lua")
+    if chunk then pcall(chunk) end
+end
+
 -- Blur behind the Quickshell bar and other shell surfaces (namespace shell-*)
 hl.layer_rule({
     name  = "blur-shell",

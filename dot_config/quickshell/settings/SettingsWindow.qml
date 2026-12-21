@@ -8,7 +8,7 @@ import "../services" as Svc
 // Settings window (Super+I; title `quickshell-settings`, floated by a Hyprland
 // window rule). Layout after quickshell-dots by Juliuszjk (AGPL-3.0): a sidebar
 // of pages and the page on the right. Exists only while open (shell.qml).
-//   qs ipc call settings open look|input|idle|audio  ·  qs ipc call settings toggle
+//   qs ipc call settings open look|input|idle|audio|monitors  ·  qs ipc call settings toggle
 Window {
     id: win
     width: 1100
@@ -23,7 +23,8 @@ Window {
         { id: "look",  name: "Look",  icon: "\u{F050E}", src: "LookPage.qml" },
         { id: "input", name: "Input", icon: "\u{F030C}", src: "InputPage.qml" },
         { id: "idle",  name: "Idle",  icon: "\u{F033E}", src: "IdlePage.qml" },
-        { id: "audio", name: "Audio", icon: "\u{F057E}", src: "AudioPage.qml" }
+        { id: "audio", name: "Audio", icon: "\u{F057E}", src: "AudioPage.qml" },
+        { id: "monitors", name: "Monitors", icon: "\u{F037A}", src: "MonitorsPage.qml" }
     ]
     property int current: 0
 

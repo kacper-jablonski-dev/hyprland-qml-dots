@@ -36,7 +36,8 @@ Item {
         { name: "Settings: look",  glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "look"],  keys: "settings preferences look gaps border rounding blur opacity shadow animations" },
         { name: "Settings: input", glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "input"], keys: "settings preferences input keyboard layout mouse sensitivity acceleration touchpad repeat" },
         { name: "Settings: idle",  glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "idle"],  keys: "settings preferences idle lock timeout screen off hypridle" },
-        { name: "Settings: audio", glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "audio"], keys: "settings preferences audio sound volume output input microphone speakers" }
+        { name: "Settings: audio", glyph: "󰒓", cmd: ["qs", "ipc", "call", "settings", "open", "audio"], keys: "settings preferences audio sound volume output input microphone speakers" },
+        { name: "Settings: monitors", glyph: "󰍺", cmd: ["qs", "ipc", "call", "settings", "open", "monitors"], keys: "settings preferences monitors displays screens resolution refresh rate scale rotation vrr freesync layout" }
     ]
 
     function search(query, limit, armed) {
