@@ -2,7 +2,8 @@
 # Install these dots on a new machine (CachyOS / Arch), or bring one up to date.
 #
 #   New machine, nothing cloned yet:
-#     bash <(curl -fsSL https://raw.githubusercontent.com/kacper-jablonski-dev/hyprland-qml-dots/main/install.sh)
+#     curl -fsSLo /tmp/install.sh https://raw.githubusercontent.com/kacper-jablonski-dev/hyprland-qml-dots/main/install.sh
+#     bash /tmp/install.sh     (fish has no <(...); piping into bash breaks its questions)
 #   From a clone:
 #     ./install.sh
 #

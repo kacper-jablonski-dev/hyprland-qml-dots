@@ -7,7 +7,9 @@ My Hyprland + Quickshell desktop, managed with [chezmoi](https://chezmoi.io).
 On a fresh CachyOS / Arch machine (Plasma or another desktop can stay):
 
 ```sh
-bash <(curl -fsSL https://raw.githubusercontent.com/kacper-jablonski-dev/hyprland-qml-dots/main/install.sh)
+curl -fsSLo /tmp/install.sh https://raw.githubusercontent.com/kacper-jablonski-dev/hyprland-qml-dots/main/install.sh
+bash /tmp/install.sh
+# works in fish and bash; don't pipe it into bash, it asks questions
 ```
 
 It installs git + chezmoi, clones this repo, asks whether the machine is a
