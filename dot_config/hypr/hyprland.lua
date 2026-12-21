@@ -365,6 +365,15 @@ for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
     hl.bind(button, hl.dsp.global("quickshell:outside-click"), { non_consuming = true })
 end
 
+-- Caps / Num Lock: tell Quickshell (toast). Binds on lock keys never fire
+-- (by keysym, key code or on release), so this hooks the key event instead:
+-- (xkb key code, time, state 1 = press). Only compares numbers per key.
+hl.on("input.keyboard.key", function(code, _, state)
+    if state == 1 and (code == 66 or code == 77) then       -- 66 Caps, 77 Num Lock
+        hl.dispatch(hl.dsp.global("quickshell:lockKeys"))
+    end
+end)
+
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })

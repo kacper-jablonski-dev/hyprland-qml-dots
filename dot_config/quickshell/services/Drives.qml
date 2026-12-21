@@ -18,8 +18,11 @@ Singleton {
     property string error: ""           // last failed action, shown in the menu
     property var busy: ({})             // device path → "mount" | "unmount" | "eject"
     signal added(string name)           // a removable drive was plugged in
+    signal removed(string name)         // a removable drive was pulled out
+    signal ejected(string name)         // eject finished: safe to pull out
 
-    property var known: null            // removable disk paths seen so far (null before the first read)
+    property var ejectedPaths: ({})     // ejected disks not yet gone from lsblk
+    property var known: null            // removable disks seen so far, path → name (null before the first read)
 
     // ── ACTIONS ──────────────────────────────────────────────────────────────
     function mount(path)   { act(path, "mount",   ["udisksctl", "mount",   "-b", path]) }
@@ -61,6 +64,10 @@ Singleton {
             stderr: StdioCollector { id: err }
             onExited: code => {
                 root.setBusy(proc.path, "")
+                if (code === 0 && proc.kind === "eject") {
+                    root.ejectedPaths[proc.path] = true
+                    root.ejected(root.removable.find(d => d.path === proc.path)?.name ?? proc.path)
+                }
                 if (code !== 0) {
                     // udisksctl: "Error unmounting /dev/sdb1: GDBus.Error:…: Target is busy" → the useful tail
                     const msg = err.text.trim().split("\n").pop().replace(/^.*GDBus\.Error:[^:]*:\s*/, "")
@@ -131,10 +138,17 @@ Singleton {
         root.internal = internal
         root.removable = removable
 
-        const paths = removable.map(d => d.path)
-        if (known !== null)
-            for (const d of removable) if (!known.includes(d.path)) root.added(d.name)
-        known = paths
+        const now = {}
+        for (const d of removable) now[d.path] = d.name
+        if (known !== null) {
+            for (const d of removable) if (!(d.path in known)) root.added(d.name)
+            for (const p in known) if (!(p in now)) {
+                // Pulled out after an eject: "Safe to remove" already said it
+                if (ejectedPaths[p]) delete ejectedPaths[p]
+                else root.removed(known[p])
+            }
+        }
+        known = now
     }
 
     Process {

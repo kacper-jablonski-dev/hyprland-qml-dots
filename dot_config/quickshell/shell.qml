@@ -27,6 +27,14 @@ ShellRoot {
     }
     Popups {}
     VolumeOsd {}
+    Toast {}
+
+    // Non-consuming Hyprland binds on Caps_Lock / Num_Lock; the toast reads the LEDs
+    GlobalShortcut {
+        name: "lockKeys"
+        description: "Caps / Num Lock pressed (toast)"
+        onPressed: Svc.Toasts.checkLockKeys()
+    }
 
     // Screen-sharing picker: only exists while the portal is asking
     LazyLoader {

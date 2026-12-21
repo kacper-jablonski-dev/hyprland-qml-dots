@@ -21,3 +21,4 @@ singleton Lyrics 1.0 Lyrics.qml
 singleton Drives 1.0 Drives.qml
 singleton DrivesIpc 1.0 DrivesIpc.qml
 singleton OutsideClick 1.0 OutsideClick.qml
+singleton Toasts 1.0 Toasts.qml

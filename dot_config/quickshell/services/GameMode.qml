@@ -8,7 +8,8 @@ import Quickshell.Io
 // a 1 px border. Applied live (hyprctl eval), never written to a file; turning
 // it off reloads Hyprland, which reads hyprland.lua and settings.lua again, so
 // the normal look (with the Settings window's changes) comes back exactly.
-// After a shell restart the state is read back from Hyprland.
+// After a shell restart the state is read back from Hyprland. On/off shows a
+// toast (services/Toasts.qml), not a notification.
 //   Dashboard toggle · Halogen "game mode" · qs ipc call gamemode toggle
 Singleton {
     id: root
@@ -24,9 +25,6 @@ Singleton {
         active = on
         if (on) Quickshell.execDetached(["hyprctl", "eval", gameLua])
         else Quickshell.execDetached(["hyprctl", "reload"])
-        Quickshell.execDetached(["notify-send", "-a", "Game mode", "-i", "input-gaming",
-            on ? "Game mode on" : "Game mode off",
-            on ? "No animations, blur, shadows or gaps" : "Normal look restored"])
     }
     function toggle() { set(!active) }
 
