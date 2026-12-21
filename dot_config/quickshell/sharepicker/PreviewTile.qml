@@ -20,10 +20,9 @@ Rectangle {
     width: 260; height: 214
     radius: Theme.radiusInner
     color: selected ? Qt.alpha(Theme.accent, 0.16) : (mouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
-    border.width: 2
+    border.width: 1
     border.color: selected ? Theme.accent : "transparent"
     Behavior on color { ColorAnimation { duration: 120 } }
-    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
     ClippingRectangle {
         id: frame

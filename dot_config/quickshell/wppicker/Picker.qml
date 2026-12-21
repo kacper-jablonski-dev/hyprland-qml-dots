@@ -81,7 +81,7 @@ PanelWindow {
     readonly property int sideW:  Math.round(cardW * 0.18)
     readonly property int panelW: Math.round(cardW * 1.8)    // 1.4 in the original: the Apply/Keep button got cut off
     // Space between the cards and the search bar / info panel: the selected
-    // card's outline (10 px, see Card.qml) plus a gap. Its own value, not
+    // card's outline (5 px, see Card.qml) plus a gap. Its own value, not
     // Theme.radiusOuter, which is 0 in the flat look.
     readonly property int edge:   24
 

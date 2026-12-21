@@ -26,7 +26,7 @@ PanelWindow {
 
     visible: open || card.opacity > 0
     anchors.bottom: true
-    margins.bottom: 90 + 36 + 8           // volume OSD: 90 from the bottom, 36 tall
+    margins.bottom: 90 + 30 + 6           // volume OSD: 90 from the bottom, 30 tall
     exclusionMode: ExclusionMode.Ignore
     implicitWidth: Math.min(row.implicitWidth + 16, 480)
     implicitHeight: 30

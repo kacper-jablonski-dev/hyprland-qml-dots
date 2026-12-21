@@ -66,20 +66,20 @@ PanelWindow {
 
         Column {
             id: content
-            x: 24; y: 24
-            width: parent.width - 48
-            spacing: 18
+            x: 16; y: 16
+            width: parent.width - 32
+            spacing: 12
 
             // Title
             Row {
-                spacing: 14
+                spacing: 10
                 Rectangle {
-                    width: 44; height: 44; radius: 22
+                    width: 32; height: 32; radius: Theme.radiusInner
                     color: Qt.alpha(Theme.accent, 0.16)
                     Text {
                         anchors.centerIn: parent
                         text: "\u{F0379}"
-                        font.family: Theme.iconFont; font.pixelSize: 22
+                        font.family: Theme.iconFont; font.pixelSize: 17
                         color: Theme.accent
                     }
                 }
@@ -87,7 +87,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
                         text: "Share your screen"
-                        font.family: Theme.textFont; font.pixelSize: 18; font.weight: 800
+                        font.family: Theme.textFont; font.pixelSize: 14; font.weight: 700
                         color: Theme.fgMain
                     }
                     Text {
@@ -100,13 +100,13 @@ PanelWindow {
 
             // Segmented tabs
             Rectangle {
-                width: tabs.implicitWidth + 8; height: 40
+                width: tabs.implicitWidth + 6; height: 32
                 radius: Theme.radiusInner
                 color: Theme.bgItem
                 Row {
                     id: tabs
-                    x: 4; y: 4
-                    spacing: 4
+                    x: 3; y: 3
+                    spacing: 3
                     Repeater {
                         model: [
                             { label: "Screens", glyph: "\u{F0379}", count: Svc.SharePicker.screens.length },
@@ -117,7 +117,7 @@ PanelWindow {
                             required property var modelData
                             required property int index
                             readonly property bool active: win.tab === index
-                            width: tabRow.implicitWidth + 28; height: 32
+                            width: tabRow.implicitWidth + 24; height: 26
                             radius: Theme.radiusInner
                             color: active ? Theme.accent : (tabMouse.containsMouse ? Theme.bgItemHover : "transparent")
                             Behavior on color { ColorAnimation { duration: 120 } }
@@ -213,7 +213,7 @@ PanelWindow {
                 width: parent.width; height: 150
                 radius: Theme.radiusInner
                 color: Qt.alpha(Theme.accent, 0.10)
-                border.width: 2
+                border.width: 1
                 border.color: Theme.accent
                 Column {
                     anchors.centerIn: parent
@@ -241,28 +241,32 @@ PanelWindow {
 
             // Footer: remember switch, Cancel, Share
             Item {
-                width: parent.width; height: 40
+                width: parent.width; height: 30
+                // Checkbox and label: the whole line toggles it
+                MouseArea {
+                    visible: Svc.SharePicker.allowToken
+                    anchors.fill: rememberRow
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Svc.SharePicker.remember = !Svc.SharePicker.remember
+                }
                 Row {
+                    id: rememberRow
                     visible: Svc.SharePicker.allowToken
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 10
-                    Rectangle {                         // M3 switch
+                    Rectangle {                         // checkbox
                         id: sw
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 44; height: 26; radius: Theme.radiusInner
-                        color: Svc.SharePicker.remember ? Theme.accent : Theme.bgItem
-                        border.width: Svc.SharePicker.remember ? 0 : 2
-                        border.color: Theme.fgMuted
-                        Rectangle {
-                            width: Svc.SharePicker.remember ? 18 : 12; height: width; radius: width / 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: Svc.SharePicker.remember ? parent.width - width - 4 : 7
-                            color: Svc.SharePicker.remember ? Theme.fgOnAccent : Theme.fgMuted
-                            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: Svc.SharePicker.remember = !Svc.SharePicker.remember
+                        width: 16; height: 16; radius: Theme.radiusInner
+                        color: Svc.SharePicker.remember ? Theme.accent : "transparent"
+                        border.width: 1
+                        border.color: Svc.SharePicker.remember ? Theme.accent : Theme.fgMuted
+                        Text {
+                            anchors.centerIn: parent
+                            visible: Svc.SharePicker.remember
+                            text: "\u{F012C}"
+                            font.family: Theme.iconFont; font.pixelSize: 13
+                            color: Theme.fgOnAccent
                         }
                     }
                     Text {
@@ -276,7 +280,7 @@ PanelWindow {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 10
                     Rectangle {
-                        width: cancelText.implicitWidth + 36; height: 40; radius: Theme.radiusInner
+                        width: cancelText.implicitWidth + 28; height: Theme.btnH; radius: Theme.radiusInner
                         color: cancelMouse.containsMouse ? Theme.subtleFillHover : "transparent"
                         border.width: 1; border.color: Theme.border
                         Text {
@@ -289,14 +293,14 @@ PanelWindow {
                         MouseArea { id: cancelMouse; anchors.fill: parent; hoverEnabled: true; onClicked: Svc.SharePicker.cancel() }
                     }
                     Rectangle {
-                        width: shareText.implicitWidth + 44; height: 40; radius: Theme.radiusInner
+                        width: shareText.implicitWidth + 32; height: Theme.btnH; radius: Theme.radiusInner
                         opacity: win.choice ? 1 : 0.4
                         color: shareMouse.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent
                         Text {
                             id: shareText
                             anchors.centerIn: parent
                             text: "Share"
-                            font.family: Theme.textFont; font.pixelSize: 13; font.weight: 800
+                            font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
                             color: Theme.fgOnAccent
                         }
                         MouseArea { id: shareMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.share() }

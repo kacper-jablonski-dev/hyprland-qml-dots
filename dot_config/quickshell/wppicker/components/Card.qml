@@ -52,13 +52,14 @@ Item {
 
     readonly property real selectedness: Math.max(0, 1 - dist * 2)
 
-    // Outline of the selected card, a little off its edge
+    // Outline of the selected card, a little off its edge. 2 px, not the
+    // 1 px of window borders: 1 px gets lost against a busy wallpaper.
     Rectangle {
-        readonly property int off: 6
+        readonly property int off: 3
         anchors { fill: parent; margins: -(off + border.width) }
         radius:       Theme.radiusOuter > 0 ? Theme.radiusOuter + off + border.width : 0
         color:        "transparent"
-        border.width: 4
+        border.width: 2
         border.color: root.carousel.pc.accent
         opacity:      root.selectedness
     }

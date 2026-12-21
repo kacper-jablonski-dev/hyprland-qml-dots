@@ -100,10 +100,8 @@ Rectangle {
                             width: 54; height: 54
                             radius:       Theme.radiusInner
                             color:        swatch.modelData.source
-                            border.width: swatch.on ? 3 : 2
+                            border.width: swatch.on ? 2 : 1
                             border.color: swatch.on ? root.pc.accent : Qt.alpha(root.pc.fgMain, 0.16)
-                            scale:        swatch.on ? 1.1 : 1
-                            Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
                             MouseArea {
                                 anchors.fill: parent

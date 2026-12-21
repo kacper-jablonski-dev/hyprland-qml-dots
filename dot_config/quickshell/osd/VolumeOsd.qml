@@ -82,7 +82,7 @@ PanelWindow {
     margins.bottom: 90
     exclusionMode: ExclusionMode.Ignore
     implicitWidth: 260
-    implicitHeight: 36
+    implicitHeight: 30
     color: "transparent"
     mask: Region {}                       // click-through
     WlrLayershell.layer: WlrLayer.Overlay
@@ -91,7 +91,7 @@ PanelWindow {
     Rectangle {
         id: card
         anchors.fill: parent
-        radius: height / 2
+        radius: Theme.radiusInner
         color: Colors.bg
         border.width: 1
         border.color: Theme.border
