@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     property bool   open: false
-    property string startMode: ""     // "", "a", "w", "c", "="
+    property string startMode: ""     // "", "a", "w", "c", "e", "?", "s", "t"
     property string screenName: ""
     property string startText: ""     // typed into the field on open (IPC search)
 

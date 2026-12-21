@@ -10,9 +10,11 @@ import "../services" as Svc
 // shell.qml's LazyLoader on the focused monitor, destroyed on close, so every
 // open starts clean.
 // Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard "),
-// Emoji (/e  or "emoji "), Web (?). Tab / Shift+Tab cycle them, Backspace on an
-// empty field goes back to All. All also lists power actions and tools
-// ("System"), a few emoji and a web search row at the end.
+// Emoji (/e  or "emoji "), Web (?), SSH (/s  or "ssh "), Timers (/t  or
+// "timer "). "x/" works like "/x ". Tab / Shift+Tab cycle them, Backspace on
+// an empty field goes back to All. All also lists power actions and tools
+// ("System"), SSH hosts from ~/.ssh/config, a few emoji and a web search row
+// at the end.
 // Sums show at the top of All when the query has a digit ("=" in front forces
 // one: "=pi"), with a row that continues in KCalc.
 PanelWindow {
@@ -37,7 +39,9 @@ PanelWindow {
         { key: "w", name: "Windows",    glyph: "󰖯" },
         { key: "c", name: "Clipboard",  glyph: "󰅍" },
         { key: "e", name: "Emoji",      glyph: "󰞅" },
-        { key: "?", name: "Web",        glyph: "󰖟" }
+        { key: "?", name: "Web",        glyph: "󰖟" },
+        { key: "s", name: "SSH",        glyph: "\u{F08C0}" },
+        { key: "t", name: "Timers",     glyph: "\u{F051B}" }
     ]
     // Power action waiting for its second Enter (reboot, shut down…)
     property string armed: ""
@@ -65,6 +69,18 @@ PanelWindow {
         onSignatureChanged: win.refresh(true)
     }
     System { id: sys }
+    TimerRows { id: timerRows }
+    Ssh { id: ssh }
+    // Time left in the timer list counts down while it is shown
+    Timer {
+        interval: 1000; repeat: true
+        running: win.mode === "t" && Svc.Timers.list.length > 0
+        onTriggered: win.refresh(true)
+    }
+    Connections {
+        target: Svc.Timers
+        function onListChanged() { if (win.mode === "t") win.refresh(true) }
+    }
     Emoji { id: emoji }
     Calc {
         id: calc
@@ -101,6 +117,7 @@ PanelWindow {
                 rows = rows.concat(wins.search("", 8), apps.search("", 6))
             } else {
                 rows = rows.concat(wins.search(q, 3), apps.search(q, 6), sys.search(q, 4, armed),
+                                   q.trim().length >= 2 ? ssh.search(q, 2, false) : [],
                                    q.trim().length >= 3 ? emoji.search(q, 3) : [],
                                    clip ? clip.search(q, 3) : [], webRows(q))
             }
@@ -109,6 +126,8 @@ PanelWindow {
         else if (mode === "?")   rows = webRows(q)
         else if (mode === "w")   rows = wins.search(q, 50)
         else if (mode === "c")   rows = clip ? clip.search(q, 200) : []
+        else if (mode === "s")   rows = ssh.search(q, 50, true)
+        else if (mode === "t")   rows = timerRows.search(q)
 
         results.clear()
         if (rows.length > 0) results.append(rows)
@@ -124,11 +143,13 @@ PanelWindow {
     function textEdited() {
         const t = field.text
         if (mode === "") {
-            // Prefixes: "/a x", "a/x", "/w", "/c", "/e", "clipboard x", "emoji x", "?x"
-            const m = t.match(/^(?:\/([awce])\s|([awce])\/|(clipboard|emoji)\s|(\?)\s?)(.*)$/)
+            // Prefixes: "/a x", "a/x", "/w", "/c", "/e", "/s", "/t",
+            // "clipboard x", "emoji x", "ssh x", "timer x", "?x"
+            const m = t.match(/^(?:\/([awcest])\s|([awcest])\/|(clipboard|emoji|ssh|timers?)\s|(\?)\s?)(.*)$/)
             if (m) {
                 const rest = m[5]
-                mode = m[3] === "clipboard" ? "c" : m[3] === "emoji" ? "e" : (m[1] || m[2] || m[4])
+                const words = { clipboard: "c", emoji: "e", ssh: "s", timer: "t", timers: "t" }
+                mode = m[3] ? words[m[3]] : (m[1] || m[2] || m[4])
                 Qt.callLater(() => { field.text = rest })
                 return
             }
@@ -193,6 +214,15 @@ PanelWindow {
         case "emoji": emoji.pick(action); break
         case "web":   Quickshell.execDetached(["xdg-open", action]); break
         case "tool":  sys.runTool(action); break
+        case "ssh":   ssh.connect(action); break
+        case "timer_start":
+            if (!Svc.Timers.addText(action)) return
+            break
+        case "timer_cancel":
+            // Stays open: the list shows what is left
+            Svc.Timers.cancel(Number(action))
+            return
+        case "hint": return
         case "power":
             // Reboot, shut down, log out, suspend: the first Enter only arms it
             if (extra === "confirm" && armed !== action) {
@@ -231,7 +261,7 @@ PanelWindow {
 
     Rectangle {
         id: card
-        width: 560
+        width: 640
         // Fixed top edge: the card grows downwards instead of jumping around
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.2)

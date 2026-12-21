@@ -48,6 +48,7 @@ PanelWindow {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 6
             RecordingPill {}
+            TimerChip {}
             Tray {}
             DrivesChip    { barWindow: bar }
             MediaChip     { barWindow: bar }
