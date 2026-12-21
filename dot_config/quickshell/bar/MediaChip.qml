@@ -8,6 +8,7 @@ import "../services" as Svc
 // Click the title: the media dropdown (MediaMenu.qml) under it.
 Pill {
     id: pill
+    opensPopup: true
     required property var barWindow
     readonly property var p: Svc.Media.current
     padding: 6

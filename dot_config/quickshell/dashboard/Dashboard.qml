@@ -76,19 +76,14 @@ PanelWindow {
         return "up " + (d > 0 ? d + " d " : "") + (d > 0 || h > 0 ? h + " h " : "") + (m % 60) + " min"
     }
 
-    // Invisible full-screen layer behind the dashboard: a click outside closes it
-    PanelWindow {
-        screen: win.screen
-        visible: win.visible
-        anchors { top: true; bottom: true; left: true; right: true }
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.namespace: "qs-click-catcher"
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onPressed: Svc.Dashboard.close()
+    // A click outside closes it and still reaches what's under it
+    // (services/OutsideClick.qml); not while the calendar's add-event form is open
+    HoverHandler { id: dashHover }
+    Connections {
+        target: Svc.OutsideClick
+        function onPressed() {
+            if (win.visible && !dashHover.hovered && !Svc.OutsideClick.overOpener && !calendarCol.formOpen)
+                Svc.Dashboard.close()
         }
     }
 

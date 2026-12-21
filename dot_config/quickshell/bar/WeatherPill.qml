@@ -5,6 +5,7 @@ import "../services" as Svc
 // Weather icon and temperature; click for the dashboard's Weather tab.
 Pill {
     id: pill
+    opensPopup: true
     required property var barWindow
     clickable: true
     padding: 9

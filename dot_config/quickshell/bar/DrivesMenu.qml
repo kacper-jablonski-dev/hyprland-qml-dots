@@ -34,18 +34,11 @@ PanelWindow {
     WlrLayershell.namespace: "shell-drivesmenu"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    PanelWindow {
-        screen: menu.screen
-        anchors { top: true; bottom: true; left: true; right: true }
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.namespace: "qs-click-catcher"
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onPressed: menu.dismissed()
-        }
+    // A click outside closes it and still reaches what's under it (services/OutsideClick.qml)
+    HoverHandler { id: menuHover }
+    Connections {
+        target: Svc.OutsideClick
+        function onPressed() { if (!menuHover.hovered && !Svc.OutsideClick.overOpener) menu.dismissed() }
     }
 
     // Opened by a plug-in: go away on its own unless used

@@ -16,7 +16,7 @@ import "../services" as Svc
 //   password inline. The bin forgets a saved network.
 //   Bluetooth: switch, Scan, devices (connected, paired, then the rest). Click:
 //   connect / disconnect, or pair a new one (then trusted and connected).
-// Esc or a click outside closes it.
+// Esc or a click outside closes it (not while a password field is open).
 PanelWindow {
     id: menu
     required property Item anchorItem
@@ -49,18 +49,11 @@ PanelWindow {
     Component.onCompleted: if (wifi) wifi.scannerEnabled = true
     Component.onDestruction: if (wifi) wifi.scannerEnabled = false
 
-    PanelWindow {
-        screen: menu.screen
-        anchors { top: true; bottom: true; left: true; right: true }
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.namespace: "qs-click-catcher"
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onPressed: Svc.NetMenu.close()
-        }
+    // A click outside closes it and still reaches what's under it; not while a password is being typed (services/OutsideClick.qml)
+    HoverHandler { id: menuHover }
+    Connections {
+        target: Svc.OutsideClick
+        function onPressed() { if (!menuHover.hovered && !Svc.OutsideClick.overOpener && menu.passwordFor === "") Svc.NetMenu.close() }
     }
 
     // ── DATA ─────────────────────────────────────────────────────────────────

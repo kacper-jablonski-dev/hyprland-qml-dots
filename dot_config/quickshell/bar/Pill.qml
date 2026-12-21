@@ -1,6 +1,7 @@
 import QtQuick
 import "../theme.js" as Theme
 import "../utils"
+import "../services" as Svc
 
 // A bar chip (utilitarian / Sway restyle): 22 px tall, fully round. With a
 // `tint` (one of Theme.chips, from the wallpaper) it is a pastel fill with dark
@@ -18,6 +19,11 @@ Item {
     readonly property color fgDim: tinted ? Qt.alpha(Theme.fgOnChip, 0.55) : Theme.fgMuted
     readonly property bool hovered: hover.hovered
     property bool pressed: false
+    // Opens a popup: a click on it doesn't count as "outside" for popups
+    // (services/OutsideClick.qml), the chip's own click toggles instead
+    property bool opensPopup: false
+    onHoveredChanged: if (opensPopup) Svc.OutsideClick.openerHovers += hovered ? 1 : -1
+    Component.onDestruction: if (opensPopup && hovered) Svc.OutsideClick.openerHovers -= 1
 
     implicitHeight: 22
     implicitWidth: inner.childrenRect.width + padding * 2

@@ -10,6 +10,7 @@ import "../services" as Svc
 // again after a while unless the pointer is on it.
 Pill {
     id: pill
+    opensPopup: true
     required property var barWindow
     padding: 7
     clickable: true

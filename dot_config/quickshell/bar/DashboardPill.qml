@@ -8,6 +8,7 @@ import "../dashboard"
 // Click: the dashboard on this monitor.
 Pill {
     id: pill
+    opensPopup: true
     required property var barWindow
     clickable: true
     padding: 9

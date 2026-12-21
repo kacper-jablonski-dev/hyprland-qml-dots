@@ -9,6 +9,7 @@ import "../services" as Svc
 // before the date: an event is running or starts within 15 minutes.
 Pill {
     id: clockPill
+    opensPopup: true
     required property var barWindow
     padding: 10
     clickable: true

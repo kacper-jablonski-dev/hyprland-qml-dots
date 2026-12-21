@@ -13,6 +13,7 @@ import "../services" as Svc
 // Without either (desktop) nothing changes and the menu is never loaded.
 Pill {
     id: root
+    opensPopup: true
     required property var barWindow
     clickable: true
 
