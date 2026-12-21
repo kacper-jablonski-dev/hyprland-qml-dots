@@ -24,8 +24,7 @@ Rectangle {
         if (min < 1) return "now"
         if (min < 60) return min + " min"
         const d = new Date(t)
-        if (d.toDateString() === new Date(item.now).toDateString()) return Qt.formatTime(d, "HH:mm")
-        return Qt.formatDateTime(d, "d MMM, HH:mm")
+        return Qt.formatTime(d, "HH:mm")    // the day is in the group header
     }
 
     ClippingRectangle {

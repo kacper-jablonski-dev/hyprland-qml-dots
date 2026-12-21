@@ -22,7 +22,9 @@ import "../calendar"
 //   toggles: do not disturb, caffeine (no lock or screen-off), game mode, night light, mic
 //   sliders: output and microphone volume
 //   devices: KDE Connect phone/laptop (battery, ring, send file, files, pair)
-//   history: notifications, newest first; × removes one, "Clear" all
+//   history: notifications grouped by day (Today / Yesterday open, older folded;
+//            click a day to fold it), × on a day clears it, × on one removes it,
+//            "Clear" all; saved across logouts (services/Notifications.qml)
 // Clicking outside or Esc closes it. Opening it marks notifications as read.
 PanelWindow {
     id: win
@@ -44,6 +46,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
     readonly property var tabs: ["home", "media", "system", "weather"]
+    // Notification days the user folded / unfolded (day key → folded), this session
+    property var foldState: ({})
     function cycleTab(d) {
         const i = tabs.indexOf(Svc.Dashboard.tab)
         Svc.Dashboard.tab = tabs[((i < 0 ? 0 : i) + d + tabs.length) % tabs.length]
@@ -291,7 +295,7 @@ PanelWindow {
                             Text {
                                 id: clearLabel
                                 anchors.centerIn: parent
-                                text: "Clear"
+                                text: "Clear all"
                                 font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
                                 color: Theme.accent
                             }
@@ -314,17 +318,32 @@ PanelWindow {
                         color: Theme.fgMuted
                     }
 
-                    ListView {
+                    // Grouped by day, newest first; grows up to the calendar's height, then scrolls
+                    Flickable {
                         id: list
-                        visible: count > 0
+                        visible: Svc.Notifications.history.length > 0
                         width: parent.width
-                        // Grows with the list up to most of the screen, then scrolls
                         height: Math.min(contentHeight, Math.max(220, calendarCol.height - homeRight.y - 34))
+                        contentHeight: days.implicitHeight
                         clip: true
-                        spacing: 6
                         boundsBehavior: Flickable.StopAtBounds
-                        model: Svc.Notifications.history
-                        delegate: HistoryItem { now: win.now }
+                        Column {
+                            id: days
+                            width: list.width
+                            spacing: 8
+                            Repeater {
+                                model: Svc.Notifications.groups
+                                delegate: HistoryDay {
+                                    now: win.now
+                                    foldState: win.foldState
+                                    onToggled: (key, folded) => {
+                                        const f = Object.assign({}, win.foldState)
+                                        f[key] = folded
+                                        win.foldState = f
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 }
