@@ -2,6 +2,35 @@
 
 My Hyprland + Quickshell desktop, managed with [chezmoi](https://chezmoi.io).
 
+## Install
+
+On a fresh CachyOS / Arch machine (Plasma or another desktop can stay):
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/kacper-jablonski-dev/hyprland-qml-dots/main/install.sh)
+```
+
+It installs git + chezmoi, clones this repo, asks whether the machine is a
+`desktop` or a `laptop`, installs `packages/common.txt` plus that machine's list
+(and `packages/aur.txt` with paru), shows which existing files would change and
+backs them up, then applies. Run it again after the package lists change.
+
+Per machine: `hosts/<machine>.lua` (monitors, input), chosen through
+`~/.config/hypr/host.lua`, which chezmoi writes from the answer. Not in the repo:
+`~/.config/quickshell/private.json` (weather key, city), `~/.config/hypr/settings.lua`
+(the Settings window's values) and the generated colour files.
+
+## Keeping machines in sync
+
+```sh
+chezmoi update            # before editing: pull + apply what the other machine pushed
+# ...edit the real files under ~/.config as usual...
+chezmoi re-add            # copy the edits back into the repo
+chezmoi git -- add -A && chezmoi git -- commit -m "..." && chezmoi git -- push
+```
+
+New files need `chezmoi add <path>` once (re-add only picks up files already tracked).
+
 ## Credits
 
 - [surface-dots](https://github.com/snes19xx/surface-dots) by Sandesh Bhandari

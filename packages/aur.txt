@@ -1,0 +1,3 @@
+# Not in the official/CachyOS repos: installed with paru if it is there
+# Calendar (gcal, calendar window, dashboard calendar)
+gcalcli

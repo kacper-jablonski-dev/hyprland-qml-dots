@@ -3,9 +3,14 @@ README.md
 LICENSE
 packages/
 LICENSES/
+install.sh
 
 # Secrets (API keys, location): never in the repo
 .config/quickshell/private.json
 
 # Installed from package.toml by `ya pkg install`, not tracked here
 .config/yazi/plugins/places.yazi
+
+# Host files: each machine gets only its own
+{{ if ne .machine "desktop" }}.config/hypr/hosts/desktop.lua{{ end }}
+{{ if ne .machine "laptop" }}.config/hypr/hosts/laptop.lua{{ end }}

@@ -20,6 +20,23 @@ inter-font
 chezmoi
 git
 github-cli
+# Lock, idle, night light, recording, audio mixer
+hyprlock
+hypridle
+hyprsunset
+gpu-screen-recorder
+pwvucontrol
+# Used by the scripts and Quickshell services
+libnotify
+xdg-utils
+wireplumber
+networkmanager
+pciutils
+curl
+python
+libqalculate
+kcalc
+kdeconnect
 # Yazi and its previewers
 yazi
 ffmpeg
@@ -32,6 +49,7 @@ fzf
 zoxide
 resvg
 imagemagick
+libvips
 # OCR (~/.local/bin/ocr)
 tesseract
 tesseract-data-eng

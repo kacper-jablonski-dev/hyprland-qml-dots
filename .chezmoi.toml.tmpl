@@ -1,0 +1,8 @@
+{{- /* Asked once per machine at `chezmoi init`; the answer is kept in
+       ~/.config/chezmoi/chezmoi.toml. Default guess: laptop if there is a battery. */ -}}
+{{- $guess := "desktop" -}}
+{{- if glob "/sys/class/power_supply/BAT*" -}}{{- $guess = "laptop" -}}{{- end -}}
+{{- $machine := promptChoiceOnce . "machine" "Which machine is this" (list "desktop" "laptop") $guess -}}
+
+[data]
+    machine = {{ $machine | quote }}

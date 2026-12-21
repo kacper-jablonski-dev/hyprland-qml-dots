@@ -1,0 +1,1 @@
+# Desktop only (nothing yet; the EDID fix in ~/edid-fix is done by hand)

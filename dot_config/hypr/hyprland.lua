@@ -427,12 +427,22 @@ hl.window_rule({
 ---- THIS HOST ----
 -------------------
 
--- Machine-specific settings live in hosts/<name>.lua, chosen by hostname.
-local hosts = { Mara = "desktop" }
-local f = io.open("/etc/hostname")
-local hostname = f and f:read("*l") or ""
-if f then f:close() end
-local host = hosts[hostname]
+-- Machine-specific settings live in hosts/<name>.lua. Which one: host.lua,
+-- written by chezmoi from the "machine" answer given at `chezmoi init`
+-- (desktop or laptop). Without it, fall back to the hostname.
+local host
+local hf = loadfile(os.getenv("HOME") .. "/.config/hypr/host.lua")
+if hf then
+    local ok, name = pcall(hf)
+    if ok and type(name) == "string" then host = name end
+end
+if not host then
+    local hosts = { Mara = "desktop" }
+    local f = io.open("/etc/hostname")
+    local hostname = f and f:read("*l") or ""
+    if f then f:close() end
+    host = hosts[hostname]
+end
 if host then require("hosts." .. host) end
 
 -- Blur behind the Quickshell bar and other shell surfaces (namespace shell-*)
