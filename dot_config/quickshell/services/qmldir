@@ -18,3 +18,5 @@ singleton WallpaperPicker 1.0 WallpaperPicker.qml
 singleton GameMode 1.0 GameMode.qml
 singleton SystemStats 1.0 SystemStats.qml
 singleton Lyrics 1.0 Lyrics.qml
+singleton Drives 1.0 Drives.qml
+singleton DrivesIpc 1.0 DrivesIpc.qml

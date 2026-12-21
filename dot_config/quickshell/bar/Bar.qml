@@ -49,6 +49,7 @@ PanelWindow {
             spacing: 6
             RecordingPill {}
             Tray {}
+            DrivesChip    { barWindow: bar }
             MediaChip     { barWindow: bar }
             // One wallpaper colour per chip; with fewer colours they repeat
             WeatherPill   { barWindow: bar; tint: Theme.chip3 }

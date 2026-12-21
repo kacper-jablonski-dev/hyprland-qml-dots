@@ -31,6 +31,7 @@ libnotify
 xdg-utils
 wireplumber
 networkmanager
+udisks2
 pciutils
 curl
 python
