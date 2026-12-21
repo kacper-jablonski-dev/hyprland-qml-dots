@@ -3,12 +3,15 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Services.Pipewire
+import Quickshell.Io
 import "../theme.js" as Theme
 import "../utils"
 
-// Volume OSD: a small card at the bottom centre of the focused monitor that
-// shows the output level (or "Microphone muted/on") for 1.5 s after a change.
-// Event-driven: it listens to PipeWire, nothing polls.
+// Volume/brightness OSD: a small card at the bottom centre of the focused
+// monitor that shows the output level, "Microphone muted/on" or the screen
+// brightness for 1.5 s after a change. Event-driven, nothing polls: volume
+// and mic come from PipeWire; brightness from `qs ipc call osd brightness`,
+// which the Hyprland brightness keys run after brightnessctl.
 PanelWindow {
     id: win
     screen: {
@@ -21,7 +24,10 @@ PanelWindow {
     readonly property int percent: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
     readonly property bool muted: sink?.audio?.muted ?? false
 
-    // "volume" or "mic": what the card shows
+    // Screen brightness as brightnessctl -e4 sees it (perceived, not raw)
+    property int brightness: 0
+
+    // "volume", "mic" or "brightness": what the card shows
     property string mode: "volume"
     property bool shown: false
     // Ignore the values PipeWire reports at startup and after a device switch
@@ -34,11 +40,31 @@ PanelWindow {
     onSourceChanged: { armed = false; arm.restart() }
 
     function show(what) {
-        if (!armed) return
+        if (!armed && what !== "brightness") return
         mode = what
         shown = true
         hideTimer.restart()
     }
+    // brightnessctl -m: device,class,current,percent,max. Same device the keys
+    // just changed; inverse of its -e4 curve so 5% key steps read as 5%.
+    Process {
+        id: brightRead
+        command: ["brightnessctl", "-m", "-c", "backlight"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const f = text.trim().split("\n")[0].split(",")
+                const cur = Number(f[2]), max = Number(f[4])
+                if (!(max > 0)) return
+                win.brightness = Math.round(Math.pow(cur / max, 1 / 4) * 100)
+                win.show("brightness")
+            }
+        }
+    }
+    IpcHandler {
+        target: "osd"
+        function brightness(): void { brightRead.running = true }
+    }
+
     Timer { id: hideTimer; interval: 1500; onTriggered: win.shown = false }
 
     Connections {
@@ -73,7 +99,9 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
         readonly property bool micMuted: win.source?.audio?.muted ?? false
-        readonly property bool dim: win.mode === "volume" ? win.muted : micMuted
+        readonly property bool dim: win.mode === "volume" ? win.muted
+                                  : win.mode === "mic" ? micMuted : false
+        readonly property int level: win.mode === "brightness" ? win.brightness : win.percent
 
         // Icon
         Text {
@@ -83,15 +111,17 @@ PanelWindow {
             horizontalAlignment: Text.AlignHCenter
             text: win.mode === "mic"
                   ? (card.micMuted ? "\u{F036D}" : "\u{F036C}")
+                  : win.mode === "brightness"
+                  ? (win.brightness < 34 ? "\u{F00DE}" : win.brightness < 67 ? "\u{F00DF}" : "\u{F00E0}")
                   : (win.muted ? "\u{F0581}" : win.percent < 34 ? "\u{F057F}" : win.percent < 67 ? "\u{F0580}" : "\u{F057E}")
             font.family: Theme.iconFont
             font.pixelSize: 15
             color: card.dim ? Theme.fgMuted : Theme.accent
         }
 
-        // Volume: level bar + percent
+        // Volume / brightness: level bar + percent
         Item {
-            visible: win.mode === "volume"
+            visible: win.mode !== "mic"
             anchors { left: icon.right; leftMargin: 10; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
             height: 24
 
@@ -102,7 +132,7 @@ PanelWindow {
                 color: Theme.bgItem
                 Rectangle {
                     height: parent.height; radius: parent.radius
-                    width: parent.width * Math.min(1, win.percent / 100)
+                    width: parent.width * Math.min(1, card.level / 100)
                     color: card.dim ? Theme.fgMuted : Theme.accent
                     Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                 }
@@ -112,7 +142,7 @@ PanelWindow {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 width: 36
                 horizontalAlignment: Text.AlignRight
-                text: win.muted ? "Muted" : win.percent + "%"
+                text: win.mode === "volume" && win.muted ? "Muted" : card.level + "%"
                 font.family: Theme.textFont
                 font.pixelSize: 12
                 font.weight: 700
