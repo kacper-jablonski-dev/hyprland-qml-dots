@@ -22,8 +22,8 @@ RowLayout {
     Rectangle {
         visible: row.count > 0
         implicitWidth: label.implicitWidth + 28
-        implicitHeight: 34
-        radius: 17
+        implicitHeight: 28
+        radius: Theme.radiusInner
         color: row.armed ? Qt.alpha(Theme.accentRed, 0.25) : (mouse.containsMouse ? Theme.subtleFillHover : Theme.subtleFill)
         Text {
             id: label

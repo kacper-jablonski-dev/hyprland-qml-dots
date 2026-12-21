@@ -21,7 +21,7 @@ Rectangle {
     width: ListView.view ? ListView.view.width - 40 : implicitWidth
     height: evtRow.implicitHeight + 16
     visible: evt !== undefined && evt !== null
-    radius: 12
+    radius: Theme.radiusInner
     color: Theme.bgItem
     border.width: 1
     border.color: Theme.border
@@ -103,7 +103,7 @@ Rectangle {
 
         Rectangle {
             visible: evt && evt.writable !== false
-            width: 26; height: 26; radius: 7
+            width: 26; height: 26; radius: Theme.radiusInner
             Layout.alignment: Qt.AlignVCenter
             color: editMa.containsMouse
                    ? Qt.alpha(Theme.accent, 0.2)
@@ -127,7 +127,7 @@ Rectangle {
 
         Rectangle {
             visible: evt && evt.writable !== false
-            width: 26; height: 26; radius: 7
+            width: 26; height: 26; radius: Theme.radiusInner
             Layout.alignment: Qt.AlignVCenter
             color: delBtnMa.containsMouse
                    ? Qt.alpha(Theme.accentRed, 0.2)

@@ -10,36 +10,36 @@ Pill {
     id: pill
     required property var barWindow
     clickable: true
-    padding: 13
+    padding: 9
 
     Row {
-        spacing: 7
+        spacing: 5
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: Svc.Dashboard.caffeine
             text: "\u{F0176}"
-            font.family: Theme.iconFont; font.pixelSize: 15
-            color: Theme.accent
+            font.family: Theme.iconFont; font.pixelSize: 13
+            color: pill.fg
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: Svc.Dashboard.nightLight
             text: "\u{F0594}"
-            font.family: Theme.iconFont; font.pixelSize: 15
-            color: Theme.accent
+            font.family: Theme.iconFont; font.pixelSize: 13
+            color: pill.fg
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Svc.Notifications.dnd ? "\u{F009B}" : "\u{F009A}"
-            font.family: Theme.iconFont; font.pixelSize: 16
-            color: Svc.Notifications.unread > 0 ? Theme.accent : Theme.fgMuted
+            font.family: Theme.iconFont; font.pixelSize: 13
+            color: Svc.Notifications.unread > 0 ? pill.fg : pill.fgDim
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: Svc.Notifications.unread > 0
             text: Svc.Notifications.unread
-            font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
-            color: Theme.accent
+            font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
+            color: pill.fg
         }
     }
 

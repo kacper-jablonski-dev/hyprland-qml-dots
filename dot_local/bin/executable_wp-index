@@ -19,6 +19,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from importlib.machinery import SourceFileLoader
+# wp-palette: the chip colours (dominant colours as pastels), shared with ~/.local/bin/wallpaper
+wp_palette = SourceFileLoader("wp_palette", os.path.join(sys.path[0], "wp-palette")).load_module()
+
+# Surfaces are fixed neutral greys, as in ~/.config/matugen/templates/quickshell-theme.js
+NEUTRAL = {"bg": "#16181c", "bgCard": "#1c1f24", "bgItem": "#2a2e35",
+           "fgMain": "#d6d9de", "fgMuted": "#9097a1", "fgOnAccent": "#16181c", "outline": "#4b515b"}
+
 HOME = os.path.expanduser("~")
 # Resolved, so entries match `current` when the folder is a symlink
 # ~/Pictures/Wallpapers (WPPICKER_DIR overrides it, for testing)
@@ -62,20 +71,15 @@ def palette(path, idx):
         return None
     data, _ = json.JSONDecoder().raw_decode(out.stdout)
     c = {k: v["dark"]["color"].lower() for k, v in data["colors"].items()}
-    return {
+    chips = wp_palette.chips(path, idx)
+    return dict(NEUTRAL, **{
         "source":     c["source_color"],
-        "bg":         c["background"],
-        "bgCard":     c["surface"],
-        "bgItem":     c["surface_container_highest"],
         "accent":     c["primary"],
-        "accentBlue": c["secondary"],
+        "accentBlue": chips[1 % len(chips)] if chips else c["secondary"],
         "accentRed":  c["error"],
         "tertiary":   c["tertiary"],
-        "fgMain":     c["on_surface"],
-        "fgMuted":    c["on_surface_variant"],
-        "fgOnAccent": c["on_primary"],
-        "outline":    c["outline"],
-    }
+        "chips":      chips,
+    })
 
 
 def hue_bucket(hex_color):
@@ -141,7 +145,8 @@ def main():
 
     todo = [(p, st) for p, st in files
             if not (p in old and old[p]["size"] == st.st_size and old[p]["mtime"] == int(st.st_mtime)
-                    and os.path.exists(old[p]["thumb"]) and old[p]["palettes"])]
+                    and os.path.exists(old[p]["thumb"]) and old[p]["palettes"]
+                    and "chips" in old[p]["palettes"][0])]   # older cache: no chip colours yet
 
     fresh = {}
     if todo:

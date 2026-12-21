@@ -80,6 +80,10 @@ PanelWindow {
     readonly property int cardH:  Math.round(cardW * 9 / 16)
     readonly property int sideW:  Math.round(cardW * 0.18)
     readonly property int panelW: Math.round(cardW * 1.8)    // 1.4 in the original: the Apply/Keep button got cut off
+    // Space between the cards and the search bar / info panel: the selected
+    // card's outline (10 px, see Card.qml) plus a gap. Its own value, not
+    // Theme.radiusOuter, which is 0 in the flat look.
+    readonly property int edge:   24
 
     // ── ACTIONS ───────────────────────────────────────────────────────────────
     function dismiss() { dismissed() }
@@ -173,7 +177,7 @@ PanelWindow {
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom:           carousel.top
-            anchors.bottomMargin:     Theme.radiusOuter    // plus the carousel's own margin
+            anchors.bottomMargin:     root.edge    // plus the carousel's own margin
             width:   root.panelW
             spacing: Theme.padCard
 
@@ -200,9 +204,9 @@ PanelWindow {
         Carousel {
             id: carousel
             anchors.verticalCenter:   parent.verticalCenter
-            anchors.verticalCenterOffset: -Theme.radiusOuter
+            anchors.verticalCenterOffset: -root.edge
             width:     parent.width
-            height:    root.cardH + 2 * Theme.radiusOuter    // room for the outline
+            height:    root.cardH + 2 * root.edge    // room for the outline
             pc:        pc
             results:   root.results
             looping:   root.looping
@@ -220,7 +224,7 @@ PanelWindow {
         InfoPanel {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top:              carousel.bottom
-            anchors.topMargin:        Theme.radiusOuter
+            anchors.topMargin:        root.edge
             width:  root.panelW
             pc:     pc
             entry:  root.entry

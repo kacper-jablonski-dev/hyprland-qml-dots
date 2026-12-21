@@ -132,7 +132,7 @@ Item {
                 y:              root.plotH + 4
                 text:           Svc.Weather.glyph(day.modelData.icon.replace("n", "d"))
                 font.family:    Theme.iconFont
-                font.pixelSize: 18
+                font.pixelSize: 14
                 color:          day.modelData.icon.startsWith("01") ? Theme.accent : Theme.accentBlue
             }
             Text {

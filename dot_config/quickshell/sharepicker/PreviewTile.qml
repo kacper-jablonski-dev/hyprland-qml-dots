@@ -18,12 +18,11 @@ Rectangle {
     signal confirmed()
 
     width: 260; height: 214
-    radius: Theme.radiusInner + 4
+    radius: Theme.radiusInner
     color: selected ? Qt.alpha(Theme.accent, 0.16) : (mouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
     border.width: 2
     border.color: selected ? Theme.accent : "transparent"
     Behavior on color { ColorAnimation { duration: 120 } }
-    scale: mouse.pressed ? 0.98 : 1
     Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
     ClippingRectangle {

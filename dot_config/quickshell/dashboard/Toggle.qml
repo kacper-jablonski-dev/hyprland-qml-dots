@@ -1,8 +1,8 @@
 import QtQuick
 import "../theme.js" as Theme
 
-// A quick-toggle tile: icon on top, label under it; filled with the accent
-// colour while on.
+// A quick-toggle button: icon and label in one line (compact restyle);
+// filled with the accent colour while on.
 Rectangle {
     id: tile
     property string icon
@@ -10,30 +10,29 @@ Rectangle {
     property bool on: false
     signal clicked()
 
-    width: 80; height: 72
+    width: 80; height: 30
     radius: Theme.radiusInner
     color: on ? Theme.accent : (mouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
     Behavior on color { ColorAnimation { duration: 140 } }
-    scale: mouse.pressed ? 0.96 : 1
     Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
-    Column {
+    Row {
         anchors.centerIn: parent
         spacing: 6
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
             text: tile.icon
             font.family: Theme.iconFont
-            font.pixelSize: 22
+            font.pixelSize: 14
             color: tile.on ? Theme.fgOnAccent : Theme.fgMain
         }
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
             text: tile.label
             font.family: Theme.textFont
             font.pixelSize: 11
             font.weight: 600
-            color: tile.on ? Theme.fgOnAccent : Theme.fgMuted
+            color: tile.on ? Theme.fgOnAccent : Theme.fgMain
         }
     }
     MouseArea {

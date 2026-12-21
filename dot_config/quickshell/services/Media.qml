@@ -32,6 +32,9 @@ Singleton {
         return playing[0]
     }
     readonly property bool playing: active !== null
+    // For the bar's media chip: the playing player, else the one that played
+    // last, else any with a track (so a paused one can be resumed)
+    readonly property var current: active ?? ((last && players.includes(last)) ? last : (players[0] ?? null))
 
     // Remember which one started last
     Instantiator {

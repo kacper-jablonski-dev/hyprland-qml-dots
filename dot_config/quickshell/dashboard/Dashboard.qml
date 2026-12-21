@@ -121,13 +121,13 @@ PanelWindow {
             id: content
             x: win.pad; y: win.pad
             width: win.bodyW
-            spacing: 16
+            spacing: 10
             opacity: win.reveal
 
             // Header: date and uptime · tabs · power buttons
             Item {
                 width: parent.width
-                height: 36
+                height: 28
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
@@ -149,17 +149,15 @@ PanelWindow {
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool on: Svc.Dashboard.tab === modelData.id
-                            width: 120
-                            height: 34
-                            radius: 17
-                            color: on ? Qt.alpha(Theme.accent, 0.18) : (tabMouse.containsMouse ? Theme.subtleFillHover : Theme.subtleFill)
-                            border.width: 1
-                            border.color: on ? Qt.alpha(Theme.accent, 0.45) : "transparent"
+                            width: 96
+                            height: 26
+                            radius: Theme.radiusInner
+                            color: on ? Theme.accent : (tabMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
                             Row {
                                 anchors.centerIn: parent
-                                spacing: 8
-                                Text { text: modelData.icon; font.family: Theme.iconFont; font.pixelSize: 15; color: on ? Theme.accent : Theme.fgMuted; anchors.verticalCenter: parent.verticalCenter }
-                                Text { text: modelData.name; font.family: Theme.textFont; font.pixelSize: 13; font.weight: on ? 700 : 500; color: on ? Theme.accent : Theme.fgMain; anchors.verticalCenter: parent.verticalCenter }
+                                spacing: 6
+                                Text { text: modelData.icon; font.family: Theme.iconFont; font.pixelSize: 13; color: on ? Theme.fgOnAccent : Theme.fgMuted; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: modelData.name; font.family: Theme.textFont; font.pixelSize: 12; font.weight: on ? 700 : 500; color: on ? Theme.fgOnAccent : Theme.fgMain; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea { id: tabMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Svc.Dashboard.tab = modelData.id }
                         }
@@ -203,12 +201,12 @@ PanelWindow {
             Row {
                 visible: Svc.Dashboard.tab === "home"
                 width: parent.width
-                spacing: 24
+                spacing: 14
 
                 Column {
                     id: homeLeft
                     width: parent.width - calendarCol.width - parent.spacing
-                    spacing: 16
+                    spacing: 10
 
                     // Quick toggles
                     Row {
@@ -293,7 +291,7 @@ PanelWindow {
                         Rectangle {
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                             visible: Svc.Notifications.history.length > 0
-                            width: clearLabel.implicitWidth + 20; height: 24; radius: 12
+                            width: clearLabel.implicitWidth + 20; height: 24; radius: Theme.radiusInner
                             color: clearMouse.containsMouse ? Qt.alpha(Theme.accent, 0.28) : Qt.alpha(Theme.accent, 0.14)
                             Text {
                                 id: clearLabel

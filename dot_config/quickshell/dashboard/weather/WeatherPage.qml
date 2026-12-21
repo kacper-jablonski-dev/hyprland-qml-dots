@@ -24,7 +24,7 @@ RowLayout {
     Sys.Tile {
         visible: !root.w.ready
         Layout.fillWidth: true
-        Layout.preferredHeight: 160
+        Layout.preferredHeight: 110
         Text {
             anchors.centerIn: parent
             text: root.w.error || "Loading…"
@@ -40,7 +40,7 @@ RowLayout {
         Layout.fillHeight: true
 
         ColumnLayout {
-            anchors { fill: parent; margins: 22 }
+            anchors { fill: parent; margins: 12 }
             spacing: 6
 
             Text {
@@ -53,24 +53,24 @@ RowLayout {
 
             RowLayout {
                 Layout.topMargin: 6
-                spacing: 14
+                spacing: 10
                 // Thin number with a raised degree sign
                 Row {
                     Text {
                         text: Math.round(root.w.temp)
-                        font.family: Theme.textFont; font.pixelSize: 80; font.weight: 300; font.letterSpacing: -2
+                        font.family: Theme.textFont; font.pixelSize: 48; font.weight: 300; font.letterSpacing: -2
                         color: Theme.fgMain
                     }
                     Text {
                         y: 10
                         text: "°"
-                        font.family: Theme.textFont; font.pixelSize: 32
+                        font.family: Theme.textFont; font.pixelSize: 20
                         color: Theme.fgMuted
                     }
                 }
                 Text {
                     text: root.w.glyph(root.w.icon)
-                    font.family: Theme.iconFont; font.pixelSize: 52
+                    font.family: Theme.iconFont; font.pixelSize: 34
                     color: Theme.accentBlue
                 }
             }
@@ -79,7 +79,7 @@ RowLayout {
                 Layout.fillWidth: true
                 text: root.w.description.charAt(0).toUpperCase() + root.w.description.slice(1)
                 elide: Text.ElideRight
-                font.family: Theme.textFont; font.pixelSize: 16
+                font.family: Theme.textFont; font.pixelSize: 13
                 color: Theme.fgMain
             }
             Text {
@@ -135,7 +135,7 @@ RowLayout {
         // Next 24 hours, every 3 h
         Sys.Tile {
             Layout.fillWidth: true
-            Layout.preferredHeight: 96
+            Layout.preferredHeight: 72
             Row {
                 anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                 Repeater {
@@ -155,7 +155,7 @@ RowLayout {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: root.w.glyph(modelData.icon)
-                            font.family: Theme.iconFont; font.pixelSize: 20
+                            font.family: Theme.iconFont; font.pixelSize: 16
                             color: modelData.icon.startsWith("01") ? Theme.accent : Theme.accentBlue
                         }
                         Text {
@@ -173,9 +173,9 @@ RowLayout {
         Sys.Tile {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.preferredHeight: 250
+            Layout.preferredHeight: 214
             ColumnLayout {
-                anchors { fill: parent; margins: 16; topMargin: 14 }
+                anchors { fill: parent; margins: 10; topMargin: 8 }
                 spacing: 4
                 Text {
                     text: root.w.days.length + "-day forecast"

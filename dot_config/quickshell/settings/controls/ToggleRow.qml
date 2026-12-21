@@ -13,8 +13,8 @@ Rectangle {
     property string desc: ""
     signal toggled(bool value)
 
-    implicitHeight: 62
-    radius: 12
+    implicitHeight: 44
+    radius: Theme.radiusInner
     color: Theme.subtleFill
     border.width: 1
     border.color: checked ? Qt.alpha(Theme.accent, 0.25) : "transparent"

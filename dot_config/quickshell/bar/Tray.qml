@@ -3,10 +3,10 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 
-// Tray icons in one pill (20 px icons, like quickshell-dots). Hidden when empty.
+// Tray icons in one grey chip (16 px icons). Hidden when empty.
 Pill {
     id: root
-    padding: 8
+    padding: 7
     visible: SystemTray.items.values.length > 0
 
     Row {
@@ -17,16 +17,15 @@ Pill {
             MouseArea {
                 id: item
                 required property var modelData
-                width: 20; height: 34
+                width: 16; height: 22
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 hoverEnabled: true
 
                 IconImage {
                     anchors.centerIn: parent
-                    implicitSize: 18
+                    implicitSize: 15
                     source: item.modelData.icon
-                    scale: item.containsMouse ? 1.15 : 1.0
-                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                    opacity: item.containsMouse ? 1 : 0.85
                 }
 
                 QsMenuAnchor {

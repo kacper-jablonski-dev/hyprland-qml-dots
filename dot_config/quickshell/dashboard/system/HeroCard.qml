@@ -19,12 +19,12 @@ Tile {
     required property real   temperature
 
     implicitWidth:  360
-    implicitHeight: 172
+    implicitHeight: 120
 
     CircularProgress {
         id: ring
         anchors { left: parent.left; top: parent.top; margins: Theme.padCard + 4 }
-        implicitSize: 52
+        implicitSize: 40
         thickness:    5
         gapAngle:     20
         value:        root.usage
@@ -35,7 +35,7 @@ Tile {
             anchors.centerIn: parent
             text:           root.icon
             font.family:    Theme.iconFont
-            font.pixelSize: 20
+            font.pixelSize: 15
             color:          root.accent
         }
     }
@@ -47,7 +47,7 @@ Tile {
         Text {
             text:           root.label
             font.family:    Theme.textFont
-            font.pixelSize: 17
+            font.pixelSize: 14
             font.weight:    600
             color:          root.accent
         }
@@ -72,7 +72,7 @@ Tile {
             Text {
                 text:           root.temperature > 90 ? "󰸁" : "󰔏"
                 font.family:    Theme.iconFont
-                font.pixelSize: 18
+                font.pixelSize: 14
                 color:          root.temperature > 90 ? Theme.accentRed : root.accent
             }
             Text {
@@ -107,12 +107,11 @@ Tile {
     }
 
     // ── USAGE ─────────────────────────────────────────────────────────────────
-    UsageShape {
+    // Plain number (utilitarian restyle; was a morphing Material "cookie" shape)
+    Item {
         id: shape
         anchors { right: parent.right; bottom: parent.bottom; margins: Theme.padCard }
-        implicitSize: 100
-        usage:        isNaN(root.usage) ? 0 : root.usage
-        color:        Qt.alpha(root.accent, 0.16)
+        width: 80; height: 64
 
         Text {
             anchors { bottom: parent.top; horizontalCenter: parent.horizontalCenter; bottomMargin: 2 }
@@ -125,7 +124,7 @@ Tile {
             anchors.centerIn: parent
             text:           isNaN(root.usage) ? "…" : Math.round(root.usage * 100) + "%"
             font.family:    Theme.textFont
-            font.pixelSize: 24
+            font.pixelSize: 20
             font.weight:    700
             color:          root.accent
         }

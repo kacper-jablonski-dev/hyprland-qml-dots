@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+# wp-palette FILE [N]  the wallpaper's accent colours, as JSON for matugen's --import-json-string
+#
+# matugen finds 1–5 dominant colours in an image (--show-source-colors). Each one is
+# turned into a pastel the way matugen makes `primary` (dark mode), so dark or dull
+# source colours still work as fills under dark text. Colours whose hues lie within
+# HUE_MERGE degrees of one already taken are dropped (dracula: three blues → two).
+# The scheme the user picked (N, as in `wallpaper FILE N`) comes first: c0 is the
+# main accent and equals matugen's `primary` for that scheme.
+#
+# Output: {"chips": {"count": 3, "c0": "#…", "c1": "#…", "c2": "#…", "c3": "#…"}}
+# c0–c3 are always set; with fewer colours they repeat in turn.
+
+import colorsys
+import json
+import re
+import subprocess
+import sys
+
+HUE_MERGE = 15
+SLOTS = 4
+
+
+def pastel(src):
+    out = subprocess.run(["matugen", "color", "hex", src, "--mode", "dark",
+                          "--dry-run", "--json", "hex"], capture_output=True, text=True)
+    data, _ = json.JSONDecoder().raw_decode(out.stdout)
+    return data["colors"]["primary"]["dark"]["color"].lower()
+
+
+def hue(hex_color):
+    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return colorsys.rgb_to_hls(r, g, b)[0] * 360
+
+
+def chips(path, index=0):
+    out = subprocess.run(["matugen", "image", path, "--show-source-colors"],
+                         capture_output=True, text=True)
+    sources = re.findall(r"#[0-9a-fA-F]{6}", out.stdout)
+    if not sources:
+        return []
+    index = min(index, len(sources) - 1)
+    sources = [sources[index]] + sources[:index] + sources[index + 1:]
+    picked = []
+    for s in sources:
+        p = pastel(s)
+        h = hue(p)
+        if all(min(abs(h - hue(q)), 360 - abs(h - hue(q))) >= HUE_MERGE for q in picked):
+            picked.append(p)
+    return picked
+
+
+def as_json(colours):
+    d = {"count": len(colours)}
+    for i in range(SLOTS):
+        d[f"c{i}"] = colours[i % len(colours)] if colours else "#c0c4cc"
+    return {"chips": d}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("usage: wp-palette FILE [N]")
+    print(json.dumps(as_json(chips(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 0))))

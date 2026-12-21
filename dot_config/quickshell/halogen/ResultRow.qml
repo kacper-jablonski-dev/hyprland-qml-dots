@@ -22,23 +22,26 @@ Rectangle {
     readonly property bool isImage: kind === "clip_image"
 
     width: ListView.view.width
-    height: isImage ? 72 : 50
-    radius: Theme.radiusInner - 4
-    color: selected ? Theme.hoverSpotlight : "transparent"
+    height: isImage ? 52 : (kind === "calc" ? 34 : 28)
+    radius: Theme.radiusInner
+    color: selected ? Theme.accent : "transparent"
+    readonly property color fg:    selected ? Theme.fgOnAccent : Theme.fgMain
+    readonly property color fgDim: selected ? Qt.alpha(Theme.fgOnAccent, 0.65) : Theme.fgMuted
 
+    // One line (utilitarian restyle): icon, name, then the subtitle dimmed
     RowLayout {
-        anchors { fill: parent; leftMargin: 12; rightMargin: 14 }
-        spacing: 14
+        anchors { fill: parent; leftMargin: 8; rightMargin: 10 }
+        spacing: 8
 
         Item {
-            Layout.preferredWidth: row.isImage ? 88 : 28
-            Layout.preferredHeight: row.isImage ? 56 : 28
+            Layout.preferredWidth: row.isImage ? 64 : 18
+            Layout.preferredHeight: row.isImage ? 40 : 18
 
             Image {
                 id: img
                 anchors.fill: parent
                 asynchronous: true
-                sourceSize: row.isImage ? Qt.size(176, 112) : Qt.size(56, 56)
+                sourceSize: row.isImage ? Qt.size(128, 80) : Qt.size(36, 36)
                 fillMode: row.isImage ? Image.PreserveAspectCrop : Image.PreserveAspectFit
                 visible: status === Image.Ready
                 // iconPath(name, true) gives "" for unknown names instead of the
@@ -54,37 +57,34 @@ Rectangle {
                 text: row.glyph
                 font.family: row.kind === "window" ? Icons.fontFor(row.glyph)
                            : row.kind === "emoji" ? Theme.textFont : Theme.iconFont
-                font.pixelSize: row.kind === "emoji" ? 24 : 22
-                color: row.selected ? Theme.accent : Theme.fgMuted
+                font.pixelSize: row.kind === "emoji" ? 16 : 14
+                color: row.fgDim
             }
         }
 
-        ColumnLayout {
+        Text {
+            id: nameText
+            Layout.maximumWidth: row.sub === "" ? -1 : row.width * 0.6
+            Layout.fillWidth: row.sub === ""
+            text: row.name
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            maximumLineCount: 1
+            font.family: Theme.textFont
+            font.pixelSize: row.kind === "calc" ? 16 : 13
+            font.weight: row.selected ? Font.DemiBold : Font.Normal
+            color: row.fg
+        }
+        Text {
             Layout.fillWidth: true
-            spacing: 1
-
-            Text {
-                Layout.fillWidth: true
-                text: row.name
-                textFormat: Text.PlainText
-                elide: Text.ElideRight
-                maximumLineCount: 1
-                font.family: Theme.textFont
-                font.pixelSize: row.kind === "calc" ? 20 : 15
-                font.weight: row.selected ? Font.DemiBold : Font.Normal
-                color: row.selected ? Theme.accent : Theme.fgMain
-            }
-            Text {
-                Layout.fillWidth: true
-                visible: row.sub !== ""
-                text: row.sub
-                textFormat: Text.PlainText
-                elide: Text.ElideRight
-                maximumLineCount: 1
-                font.family: Theme.textFont
-                font.pixelSize: 12
-                color: Theme.fgMuted
-            }
+            visible: row.sub !== ""
+            text: row.sub
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            maximumLineCount: 1
+            font.family: Theme.textFont
+            font.pixelSize: 11
+            color: row.fgDim
         }
     }
 

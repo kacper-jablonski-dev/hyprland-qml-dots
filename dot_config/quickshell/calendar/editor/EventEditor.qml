@@ -21,7 +21,7 @@ Rectangle {
     signal cancelled()
 
     color: Theme.bgCard
-    radius: 14
+    radius: Theme.radiusInner
     clip: true
     border.width: 1
     border.color: Theme.border
@@ -136,7 +136,7 @@ Rectangle {
                 onFieldAccepted: _allDay ? endField.forceActiveFocus() : fromField.forceActiveFocus()
             }
             Rectangle {
-                width: 64; height: 32; radius: 8
+                width: 64; height: 32; radius: Theme.radiusInner
                 color: root._allDay
                        ? Qt.alpha(Theme.accent, 0.2)
                        : Qt.alpha(Theme.fgMain, 0.06)
@@ -272,7 +272,7 @@ Rectangle {
                         property bool active: root._calendar === modelData.id
                         height: 26
                         width: calLbl.implicitWidth + 16
-                        radius: 6
+                        radius: Theme.radiusInner
                         color: active
                                ? Qt.alpha(Theme.accent, 0.2)
                                : Qt.alpha(Theme.fgMain, 0.06)
@@ -302,7 +302,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8
             Rectangle {
-                Layout.fillWidth: true; height: 38; radius: 10
+                Layout.fillWidth: true; height: 38; radius: Theme.radiusInner
                 color: cancelMa.containsMouse
                        ? Qt.alpha(Theme.fgMain, 0.08)
                        : "transparent"
@@ -322,7 +322,7 @@ Rectangle {
                 }
             }
             Rectangle {
-                Layout.fillWidth: true; height: 38; radius: 10
+                Layout.fillWidth: true; height: 38; radius: Theme.radiusInner
                 property bool canSave: root._title.trim().length > 0 && root._date.length === 10
                 color: canSave
                        ? (saveMa.containsMouse ? Qt.darker(Theme.accent, 1.1) : Theme.accent)

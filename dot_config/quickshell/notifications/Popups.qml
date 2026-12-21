@@ -18,7 +18,7 @@ PanelWindow {
     margins { top: 8; right: 12 }
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
-    implicitWidth: 340
+    implicitWidth: 320
     implicitHeight: Math.max(1, column.implicitHeight)
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay

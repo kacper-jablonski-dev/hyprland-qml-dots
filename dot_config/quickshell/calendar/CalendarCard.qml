@@ -83,12 +83,12 @@ Item {
             id: content
             x: 16; y: 16
             width: parent.width - 32
-            spacing: 12
+            spacing: 8
 
             // Month header: title (click = today), loading mark, arrows
             Item {
                 width: parent.width
-                height: 32
+                height: 26
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
@@ -117,7 +117,7 @@ Item {
                     spacing: 4
                     // Open the full calendar window on the selected day
                     Rectangle {
-                        width: 30; height: 30; radius: 15
+                        width: 24; height: 24; radius: 12
                         color: expand.containsMouse ? Theme.bgItemHover : Theme.bgItem
                         Text {
                             anchors.centerIn: parent
@@ -136,12 +136,12 @@ Item {
                         model: [{ glyph: "\u{F0141}", delta: -1 }, { glyph: "\u{F0142}", delta: 1 }]
                         Rectangle {
                             required property var modelData
-                            width: 30; height: 30; radius: 15
+                            width: 24; height: 24; radius: 12
                             color: arrow.containsMouse ? Theme.bgItemHover : Theme.bgItem
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.glyph
-                                font.family: Theme.iconFont; font.pixelSize: 16
+                                font.family: Theme.iconFont; font.pixelSize: 13
                                 color: Theme.fgMain
                             }
                             MouseArea {
@@ -181,18 +181,18 @@ Item {
                         required property var modelData
                         readonly property bool isSelected: popup.sameDay(modelData.date, popup.selected)
                         width: content.width / 7
-                        height: 38
+                        height: 30
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 1
-                            width: 32; height: 32; radius: 16
+                            width: 26; height: 26; radius: 13
                             color: cell.modelData.isToday ? Theme.accent
                                  : cell.isSelected ? Theme.bgItemHover
                                  : (dayMouse.containsMouse ? Theme.bgItem : "transparent")
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            y: 1; height: 32
+                            y: 1; height: 26
                             verticalAlignment: Text.AlignVCenter
                             text: cell.modelData.day
                             font.family: Theme.textFont
@@ -229,7 +229,7 @@ Item {
             // Selected day: heading and "+"
             Item {
                 width: parent.width
-                height: 28
+                height: 24
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: popup.sameDay(popup.selected, popup.today) ? "Today" : Qt.formatDate(popup.selected, "dddd, d MMMM")
@@ -238,7 +238,7 @@ Item {
                 }
                 Rectangle {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    width: 28; height: 28; radius: 14
+                    width: 22; height: 22; radius: 11
                     color: plus.containsMouse ? Qt.alpha(Theme.accent, 0.28) : Qt.alpha(Theme.accent, 0.14)
                     Text {
                         anchors.centerIn: parent

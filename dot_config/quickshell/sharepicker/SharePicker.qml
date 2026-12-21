@@ -101,7 +101,7 @@ PanelWindow {
             // Segmented tabs
             Rectangle {
                 width: tabs.implicitWidth + 8; height: 40
-                radius: 20
+                radius: Theme.radiusInner
                 color: Theme.bgItem
                 Row {
                     id: tabs
@@ -118,7 +118,7 @@ PanelWindow {
                             required property int index
                             readonly property bool active: win.tab === index
                             width: tabRow.implicitWidth + 28; height: 32
-                            radius: 16
+                            radius: Theme.radiusInner
                             color: active ? Theme.accent : (tabMouse.containsMouse ? Theme.bgItemHover : "transparent")
                             Behavior on color { ColorAnimation { duration: 120 } }
                             Row {
@@ -211,7 +211,7 @@ PanelWindow {
             Rectangle {
                 visible: win.tab === 2
                 width: parent.width; height: 150
-                radius: Theme.radiusInner + 4
+                radius: Theme.radiusInner
                 color: Qt.alpha(Theme.accent, 0.10)
                 border.width: 2
                 border.color: Theme.accent
@@ -249,7 +249,7 @@ PanelWindow {
                     Rectangle {                         // M3 switch
                         id: sw
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 44; height: 26; radius: 13
+                        width: 44; height: 26; radius: Theme.radiusInner
                         color: Svc.SharePicker.remember ? Theme.accent : Theme.bgItem
                         border.width: Svc.SharePicker.remember ? 0 : 2
                         border.color: Theme.fgMuted
@@ -276,7 +276,7 @@ PanelWindow {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 10
                     Rectangle {
-                        width: cancelText.implicitWidth + 36; height: 40; radius: 20
+                        width: cancelText.implicitWidth + 36; height: 40; radius: Theme.radiusInner
                         color: cancelMouse.containsMouse ? Theme.subtleFillHover : "transparent"
                         border.width: 1; border.color: Theme.border
                         Text {
@@ -289,7 +289,7 @@ PanelWindow {
                         MouseArea { id: cancelMouse; anchors.fill: parent; hoverEnabled: true; onClicked: Svc.SharePicker.cancel() }
                     }
                     Rectangle {
-                        width: shareText.implicitWidth + 44; height: 40; radius: 20
+                        width: shareText.implicitWidth + 44; height: 40; radius: Theme.radiusInner
                         opacity: win.choice ? 1 : 0.4
                         color: shareMouse.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent
                         Text {

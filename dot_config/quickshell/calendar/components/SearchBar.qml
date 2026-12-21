@@ -14,7 +14,7 @@ Rectangle {
     signal searchChanged(string q)
 
     implicitHeight: 34
-    radius:         height / 2
+    radius:         Theme.radiusInner
     color:          Theme.subtleFill
     border.width:   1
     border.color:   searchTi.activeFocus ? Qt.alpha(Theme.accent, 0.6) : Theme.outline

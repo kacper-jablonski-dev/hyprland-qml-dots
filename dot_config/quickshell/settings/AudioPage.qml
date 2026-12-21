@@ -35,8 +35,8 @@ Page {
         signal picked()
 
         Layout.fillWidth: true
-        implicitHeight: 76
-        radius: 12
+        implicitHeight: 52
+        radius: Theme.radiusInner
         color: Theme.subtleFill
         border.width: 1
         border.color: isDefault ? Qt.alpha(Theme.accent, 0.35) : "transparent"

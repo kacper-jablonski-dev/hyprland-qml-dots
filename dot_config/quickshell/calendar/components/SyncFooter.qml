@@ -118,7 +118,7 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth:  26
             Layout.preferredHeight: 26
-            radius: 13
+            radius: Theme.radiusInner
             color:  refreshMa.containsMouse ? Theme.subtleFillHover : "transparent"
             Behavior on color { ColorAnimation { duration: 100 } }
 

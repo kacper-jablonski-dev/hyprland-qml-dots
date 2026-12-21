@@ -86,7 +86,7 @@ Item {
                             y:      2
                             width:  38
                             height: 42
-                            radius: 12
+                            radius: Theme.radiusInner
                             color: cell.isToday ? Theme.accent
                                  : cell.isSel   ? Theme.bgItem
                                  : cellHover.hovered ? Theme.subtleFillHover : "transparent"

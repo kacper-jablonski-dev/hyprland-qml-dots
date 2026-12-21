@@ -3,14 +3,14 @@ import Quickshell
 import "../theme.js" as Theme
 import "../services" as Svc
 
-// "Sat, Dec 19 • 19:05": date in the accent colour, bold time.
+// "Sun 20 Dec  12:55" in its chip, the time bold.
 // Click: the dashboard's Home tab, with the month calendar.
 // Hover: the running or next Google Calendar event (7 days ahead). A dot
 // before the date: an event is running or starts within 15 minutes.
 Pill {
     id: clockPill
     required property var barWindow
-    padding: 15
+    padding: 10
     clickable: true
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -18,28 +18,24 @@ Pill {
     readonly property bool soon: next !== null && (next.start - clock.date.getTime()) <= 15 * 60000
 
     Row {
-        spacing: 8
+        spacing: 6
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: clockPill.soon
-            width: 7; height: 7; radius: 3.5
-            color: Theme.accent
+            width: 6; height: 6; radius: 3
+            color: clockPill.fg
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: Qt.formatDateTime(clock.date, "ddd, MMM d")
-            font.family: Theme.textFont; font.pixelSize: 14; font.weight: 600
-            color: Theme.accent
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "•"; font.pixelSize: 12; color: Theme.fgMuted
+            text: Qt.formatDateTime(clock.date, "ddd d MMM")
+            font.family: Theme.textFont; font.pixelSize: 12; font.weight: 500
+            color: clockPill.fg
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Qt.formatDateTime(clock.date, "HH:mm")
-            font.family: Theme.textFont; font.pixelSize: 15; font.weight: 800
-            color: Theme.fgMain
+            font.family: Theme.textFont; font.pixelSize: 12; font.weight: 800
+            color: clockPill.fg
         }
     }
 
@@ -73,8 +69,8 @@ Pill {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.radiusInner + 4
-            color: Qt.alpha(Theme.bgCard, 0.97)
+            radius: Theme.radiusOuter
+            color: Theme.bgCard
             border.width: 1
             border.color: Theme.border
 

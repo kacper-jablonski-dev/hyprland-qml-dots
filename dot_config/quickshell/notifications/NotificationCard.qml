@@ -60,8 +60,8 @@ Item {
         x: root.slide * (root.width + 20)
         opacity: 1 - root.slide
         width: root.width
-        height: body.height + 28
-        radius: 26
+        height: body.height + 18
+        radius: Theme.radiusInner
         color: Colors.bg
         border.width: 1
         border.color: root.critical ? Qt.alpha(Theme.accentRed, 0.55) : Theme.border
@@ -74,8 +74,8 @@ Item {
         // Icon tile: the notification's image, else the app icon, else a bell
         Rectangle {
             id: tile
-            x: 14; y: 14
-            width: 50; height: 50; radius: 25
+            x: 9; y: 9
+            width: 32; height: 32; radius: 16
             readonly property string picture: Svc.Notifications.iconFor(root.n)
             color: picture ? "transparent" : Qt.alpha(root.tint, 0.15)
 
@@ -94,16 +94,16 @@ Item {
                 visible: tile.picture === ""
                 text: "\u{F009A}"
                 font.family: Theme.iconFont
-                font.pixelSize: 22
+                font.pixelSize: 16
                 color: root.tint
             }
         }
 
         Column {
             id: body
-            x: 78; y: 14
-            width: card.width - 78 - 40
-            spacing: 3
+            x: 50; y: 9
+            width: card.width - 50 - 34
+            spacing: 2
 
             Text {
                 width: parent.width
@@ -152,7 +152,7 @@ Item {
                     model: root.otherActions
                     Rectangle {
                         required property var modelData
-                        height: 26
+                        height: 22
                         width: Math.min(label.implicitWidth + 24, body.width)
                         radius: height / 2
                         color: chip.containsMouse ? Qt.alpha(Theme.accent, 0.28) : Qt.alpha(Theme.accent, 0.14)
@@ -180,8 +180,8 @@ Item {
 
         // Close button
         Rectangle {
-            anchors { top: parent.top; right: parent.right; topMargin: 12; rightMargin: 12 }
-            width: 24; height: 24; radius: 12
+            anchors { top: parent.top; right: parent.right; topMargin: 8; rightMargin: 8 }
+            width: 20; height: 20; radius: 10
             color: close.containsMouse ? Theme.subtleFillHover : "transparent"
             Text {
                 anchors.centerIn: parent

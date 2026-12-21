@@ -10,7 +10,7 @@ import "../../services" as Svc
 // cover image from quickshell-dots by Juliuszjk (AGPL-3.0).
 RowLayout {
     id: page
-    spacing: 20
+    spacing: 12
 
     readonly property var player: Svc.Dashboard.player
     readonly property var players: Svc.Media.players
@@ -54,7 +54,7 @@ RowLayout {
         property bool active: false
         property bool usable: true
         signal clicked()
-        width: big ? 54 : 40
+        width: big ? 36 : 28
         height: width
         radius: width / 2
         opacity: usable ? 1 : 0.35
@@ -62,7 +62,7 @@ RowLayout {
         Text {
             anchors.centerIn: parent
             text: parent.glyph
-            font.family: Theme.iconFont; font.pixelSize: parent.big ? 26 : 19
+            font.family: Theme.iconFont; font.pixelSize: parent.big ? 18 : 14
             color: parent.big ? Theme.fgOnAccent : (parent.active ? Theme.accent : Theme.fgMain)
         }
         MouseArea { id: ctrlMouse; anchors.fill: parent; enabled: parent.usable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
@@ -73,7 +73,7 @@ RowLayout {
         Layout.maximumWidth: 400
         Layout.fillWidth: false
         Layout.alignment: Qt.AlignTop
-        spacing: 12
+        spacing: 8
 
         // ── Player picker ──
         Flow {
@@ -87,7 +87,7 @@ RowLayout {
                     readonly property bool on: modelData === page.player
                     width: chipText.implicitWidth + 24
                     height: 28
-                    radius: 14
+                    radius: Theme.radiusInner
                     color: on ? Qt.alpha(Theme.accent, 0.18) : (chipMouse.containsMouse ? Theme.subtleFillHover : Theme.subtleFill)
                     border.width: 1
                     border.color: on ? Qt.alpha(Theme.accent, 0.45) : "transparent"
@@ -114,43 +114,13 @@ RowLayout {
             color: Theme.fgMuted
         }
 
-        // ── Cover in a ring of audio bars ──
-        Item {
+        // ── Cover: plain square (utilitarian restyle; was a spinning record in a ring of bars) ──
+        CoverArt {
             visible: !!page.player
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: 220
-            Layout.preferredHeight: 220
-
-            // 40 bars round the cover: cava's 10 values mirrored twice
-            Repeater {
-                model: 40
-                delegate: Rectangle {
-                    required property int index
-                    readonly property int src: { const i = index % 20; return i < 10 ? i : 19 - i }
-                    readonly property real level: (Svc.Visualizer.bars[src] ?? 0) / Svc.Visualizer.max
-                    width: 4
-                    height: 6 + 16 * level
-                    radius: 2
-                    color: Theme.accent
-                    opacity: 0.35 + 0.65 * level
-                    x: 110 - width / 2
-                    y: 110 - 95 - height
-                    transform: Rotation { origin.x: 2; origin.y: 95 + height; angle: index * 9 }
-                    Behavior on height { NumberAnimation { duration: 90 } }
-                }
-            }
-            CoverArt {
-                anchors.centerIn: parent
-                width: 176
-                height: 176
-                round: true
-                source: page.player?.trackArtUrl ?? ""
-                // Turns slowly while playing, like a record
-                RotationAnimation on rotation {
-                    running: page.player?.isPlaying ?? false
-                    from: 0; to: 360; duration: 30000; loops: Animation.Infinite
-                }
-            }
+            Layout.preferredWidth: 140
+            Layout.preferredHeight: 140
+            source: page.player?.trackArtUrl ?? ""
         }
 
         // ── Title / artist ──
@@ -163,7 +133,7 @@ RowLayout {
                 horizontalAlignment: Text.AlignHCenter
                 text: page.player?.trackTitle ?? ""
                 elide: Text.ElideRight
-                font.family: Theme.textFont; font.pixelSize: 17; font.weight: 700
+                font.family: Theme.textFont; font.pixelSize: 14; font.weight: 700
                 color: Theme.fgMain
             }
             Text {
@@ -263,7 +233,7 @@ RowLayout {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
         // As tall as the player column
-        Layout.preferredHeight: Math.max(left.implicitHeight, 360)
+        Layout.preferredHeight: Math.max(left.implicitHeight, 300)
         radius: Theme.radiusOuter
         color: Theme.subtleFill
         LyricList { anchors.fill: parent }

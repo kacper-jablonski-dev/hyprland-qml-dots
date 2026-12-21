@@ -47,7 +47,7 @@ Shape {
     preferredRendererType: Shape.CurveRenderer
 
     ShapePath {
-        fillColor:   Qt.alpha(Theme.bgCard, 0.97)   // Colors.bg (0.88) in the original: busy windows showed through
+        fillColor:   Theme.bgCard   // solid (Colors.bg was 0.88 in the original)
         strokeColor: "transparent"
         PathSvg { path: root.outline + " Z" }
     }

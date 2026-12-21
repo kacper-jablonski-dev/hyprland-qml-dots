@@ -62,7 +62,7 @@ Item {
 
                     width:  Math.min(chipLbl.implicitWidth + 20, 260)
                     height: 24
-                    radius: 8
+                    radius: Theme.radiusInner
                     color:  Theme.accent
                     border.width: root.menu.selectedKey === modelData.key ? 2 : 0
                     border.color: Theme.fgMain

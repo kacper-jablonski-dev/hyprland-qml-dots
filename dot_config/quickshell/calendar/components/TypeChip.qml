@@ -14,7 +14,7 @@ Rectangle {
 
     implicitWidth:  lbl.implicitWidth + 12
     implicitHeight: lbl.implicitHeight + 2
-    radius:         6
+    radius:         Theme.radiusInner
     color:          root.neutral ? Theme.subtleFill : Qt.alpha(root.tint, 0.16)
     border.width:   root.neutral ? 1 : 0
     border.color:   Theme.outline

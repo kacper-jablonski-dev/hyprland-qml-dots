@@ -231,47 +231,39 @@ PanelWindow {
 
     Rectangle {
         id: card
-        width: 680
+        width: 560
         // Fixed top edge: the card grows downwards instead of jumping around
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.2)
-        height: column.implicitHeight + 24
+        height: column.implicitHeight + 12
         color: Colors.bg
         radius: Theme.radiusOuter
-        border.width: 1
-        border.color: Theme.border
+        border.width: 1                 // like a focused window
+        border.color: Theme.accent
         clip: true
-
-        opacity: 0
-        scale: 0.97
-        Component.onCompleted: { opacity = 1; scale = 1 }
-        Behavior on opacity { NumberAnimation { duration: 120 } }
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
         MouseArea { anchors.fill: parent }   // clicks on the card don't close it
 
         ColumnLayout {
             id: column
-            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12 }
-            spacing: 10
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 6 }
+            spacing: 4
 
             // Search field
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 58
+                Layout.preferredHeight: 32
                 color: Theme.bgItem
                 radius: Theme.radiusInner
-                border.width: 1
-                border.color: field.activeFocus ? Theme.accent : "transparent"
 
                 RowLayout {
-                    anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                    spacing: 14
+                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                    spacing: 8
 
                     Text {
                         text: win.modeInfo.glyph
                         font.family: Theme.iconFont
-                        font.pixelSize: 22
+                        font.pixelSize: 14
                         color: win.mode === "" ? Theme.fgMuted : Theme.accent
                     }
 
@@ -284,7 +276,7 @@ PanelWindow {
                         selectionColor: Theme.accent
                         selectedTextColor: Theme.fgOnAccent
                         font.family: Theme.textFont
-                        font.pixelSize: 20
+                        font.pixelSize: 13
                         verticalAlignment: TextInput.AlignVCenter
 
                         Text {
@@ -321,36 +313,36 @@ PanelWindow {
             // Mode chips
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 4
+                Layout.leftMargin: 2
                 Layout.rightMargin: 4
-                spacing: 6
+                spacing: 2
 
                 Repeater {
                     model: win.modes
                     delegate: Rectangle {
                         required property var modelData
                         readonly property bool active: win.mode === modelData.key
-                        implicitWidth: chip.implicitWidth + 20
-                        implicitHeight: 26
-                        radius: 13
-                        color: active ? Colors.hoverPillStrong : chipMouse.containsMouse ? Theme.subtleFillHover : "transparent"
+                        implicitWidth: chip.implicitWidth + 14
+                        implicitHeight: 20
+                        radius: Theme.radiusInner
+                        color: active ? Theme.accent : chipMouse.containsMouse ? Theme.bgItem : "transparent"
 
                         Row {
                             id: chip
                             anchors.centerIn: parent
-                            spacing: 6
+                            spacing: 5
                             Text {
                                 text: modelData.glyph
                                 font.family: Theme.iconFont
-                                font.pixelSize: 13
-                                color: active ? Theme.accent : Theme.fgMuted
+                                font.pixelSize: 11
+                                color: active ? Theme.fgOnAccent : Theme.fgMuted
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Text {
                                 text: modelData.name
                                 font.family: Theme.textFont
-                                font.pixelSize: 12
-                                color: active ? Theme.accent : Theme.fgMuted
+                                font.pixelSize: 11
+                                color: active ? Theme.fgOnAccent : Theme.fgMuted
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
@@ -376,7 +368,7 @@ PanelWindow {
 
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(list.contentHeight, 470)
+                Layout.preferredHeight: Math.min(list.contentHeight, 420)
                 visible: results.count > 0
 
                 ListView {
@@ -385,15 +377,15 @@ PanelWindow {
                     model: results
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
-                    spacing: 2
+                    spacing: 0
                     section.property: "section"
                     section.delegate: Text {
                         required property string section
                         width: ListView.view.width
-                        height: 26
-                        leftPadding: 12
+                        height: 20
+                        leftPadding: 8
                         verticalAlignment: Text.AlignBottom
-                        bottomPadding: 4
+                        bottomPadding: 3
                         text: section
                         font.family: Theme.textFont
                         font.pixelSize: 11
@@ -411,13 +403,13 @@ PanelWindow {
 
                 // Wheel layer over the list: Flickable's own wheel scrolling is slow
                 // and keeps gliding. Takes no buttons and no hover, so clicks, hover
-                // and dragging still reach the rows. A mouse notch moves ~6 rows,
+                // and dragging still reach the rows. A mouse notch moves ~6 rows (28 px),
                 // a touchpad scrolls at 4x speed
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.NoButton
                     onWheel: (e) => {
-                        const dy = e.pixelDelta.y !== 0 ? e.pixelDelta.y * 4 : e.angleDelta.y / 120 * 312
+                        const dy = e.pixelDelta.y !== 0 ? e.pixelDelta.y * 4 : e.angleDelta.y / 120 * 168
                         const top = list.originY
                         const bottom = Math.max(top, top + list.contentHeight - list.height)
                         list.contentY = Math.max(top, Math.min(bottom, list.contentY - dy))
@@ -428,13 +420,13 @@ PanelWindow {
             Text {
                 visible: results.count === 0
                 Layout.fillWidth: true
-                Layout.preferredHeight: 40
+                Layout.preferredHeight: 28
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: win.mode === "c" && !clipLoader.item?.ready ? "Loading clipboard…"
                     : "No results"
                 font.family: Theme.textFont
-                font.pixelSize: 13
+                font.pixelSize: 12
                 color: Theme.fgMuted
             }
         }

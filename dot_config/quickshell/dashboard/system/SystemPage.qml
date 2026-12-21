@@ -48,6 +48,6 @@ ColumnLayout {
         spacing: Theme.gapCard
         MemoryCard  { Layout.fillHeight: true; Layout.preferredWidth: 200 }
         StorageCard { Layout.fillHeight: true; Layout.preferredWidth: 260 }
-        NetworkCard { Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredHeight: 220 }
+        NetworkCard { Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredHeight: 150 }
     }
 }

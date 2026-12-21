@@ -411,7 +411,7 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius:       20
+        radius:       Theme.radiusInner
         color:        "transparent"
         border.width: 1
         border.color: Theme.border

@@ -20,7 +20,7 @@ Rectangle {
 
     implicitHeight: row.implicitHeight + 8
     implicitWidth:  row.implicitWidth + 8
-    radius: 16
+    radius: Theme.radiusInner
     color:  Theme.subtleFill
     border.width: 1
     border.color: Qt.alpha(Theme.fgMain, 0.06)
@@ -36,8 +36,8 @@ Rectangle {
             delegate: Rectangle {
                 id: pill
                 Layout.fillWidth: pills.fillWidth
-                Layout.preferredHeight: 52
-                radius: 12
+                Layout.preferredHeight: 36
+                radius: Theme.radiusInner
 
                 property bool on: pills.currentValue === modelData.v
 

@@ -125,7 +125,7 @@ PanelWindow {
     component Switch: Rectangle {
         property bool on: false
         signal toggled()
-        width: 40; height: 22; radius: 11
+        width: 40; height: 22; radius: Theme.radiusInner
         color: on ? Theme.accent : Theme.bgItem
         Rectangle {
             width: 16; height: 16; radius: 8
@@ -143,7 +143,7 @@ PanelWindow {
         signal clicked()
         implicitWidth: row.implicitWidth + 16
         implicitHeight: 24
-        radius: 12
+        radius: Theme.radiusInner
         color: active ? Colors.hoverPillStrong : mouse.containsMouse ? Theme.subtleFillHover : Theme.subtleFill
         Row {
             id: row
@@ -251,7 +251,7 @@ PanelWindow {
                             Rectangle {
                                 width: parent.width
                                 height: 40
-                                radius: Theme.radiusInner - 4
+                                radius: Theme.radiusInner
                                 color: rowMouse.containsMouse ? Theme.subtleFillHover : netItem.n.connected ? Theme.subtleFill : "transparent"
 
                                 RowLayout {
@@ -301,7 +301,7 @@ PanelWindow {
                                 visible: menu.passwordFor === netItem.n.name
                                 width: parent.width
                                 height: visible ? 40 : 0
-                                radius: 20
+                                radius: Theme.radiusInner
                                 color: Theme.bgItem
                                 border.width: 1
                                 border.color: Theme.accent
@@ -402,7 +402,7 @@ PanelWindow {
                                     || d.state === BluetoothDeviceState.Disconnecting)
                             width: btCol.width
                             height: 40
-                            radius: Theme.radiusInner - 4
+                            radius: Theme.radiusInner
                             color: devMouse.containsMouse ? Theme.subtleFillHover : d.connected ? Theme.subtleFill : "transparent"
 
                             // A new device: trust it and connect once pairing is done

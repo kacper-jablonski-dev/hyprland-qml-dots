@@ -138,7 +138,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width:         parent.width
                     height:        28
-                    radius:        height / 2
+                    radius:        Theme.radiusInner
                     color:         "transparent"
                     layer.enabled: true
                     layer.effect:  OpacityMask { maskSource: stripMask }
@@ -147,13 +147,15 @@ Rectangle {
 
                     Row {
                         anchors.fill: parent
+                        // The scheme's chip colours (1–4, the first is the accent)
                         Repeater {
-                            model: ["bg", "bgCard", "bgItem", "accent", "accentBlue", "tertiary", "fgMain"]
+                            id: swatches
+                            model: root.shown && root.shown.chips ? root.shown.chips : []
                             Rectangle {
                                 required property string modelData
-                                width:  strip.width / 7
+                                width:  strip.width / Math.max(1, swatches.count)
                                 height: strip.height
-                                color:  root.shown ? root.shown[modelData] : "transparent"
+                                color:  modelData
                                 Behavior on color { ColorAnimation { duration: 260 } }
                             }
                         }
@@ -167,9 +169,8 @@ Rectangle {
             id: keep
             implicitWidth:  keepRow.implicitWidth + 52
             implicitHeight: Theme.btnH
-            radius:         height / 2
+            radius:         Theme.radiusInner
             color:          keepMouse.containsMouse ? Qt.lighter(root.pc.accent, 1.08) : root.pc.accent
-            scale:          keepMouse.pressed ? 0.97 : 1
             Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
             Row {

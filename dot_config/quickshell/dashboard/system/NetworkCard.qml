@@ -15,7 +15,7 @@ Tile {
     readonly property color upColour:   Theme.accentBlue
 
     implicitWidth:  300
-    implicitHeight: 220
+    implicitHeight: 150
 
     component StatRow: RowLayout {
         property string glyph:  ""
@@ -29,7 +29,7 @@ Tile {
         Text {
             text:           parent.glyph
             font.family:    Theme.iconFont
-            font.pixelSize: 16
+            font.pixelSize: 14
             color:          parent.colour
         }
         Text {
@@ -57,7 +57,7 @@ Tile {
             Text {
                 text:           "󰓢"
                 font.family:    Theme.iconFont
-                font.pixelSize: 18
+                font.pixelSize: 14
                 color:          Theme.accent
             }
             Text {

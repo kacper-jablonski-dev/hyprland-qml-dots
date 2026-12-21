@@ -7,22 +7,22 @@ Pill {
     id: pill
     required property var barWindow
     clickable: true
-    padding: 13
+    padding: 9
     visible: Svc.Weather.configured
 
     Row {
-        spacing: 7
+        spacing: 5
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Svc.Weather.ready && Svc.Weather.error === "" ? Svc.Weather.glyph(Svc.Weather.icon) : "\u{F0590}"
-            font.family: Theme.iconFont; font.pixelSize: 16
-            color: Svc.Weather.error !== "" ? Theme.fgMuted : Theme.accent
+            font.family: Theme.iconFont; font.pixelSize: 13
+            color: Svc.Weather.error !== "" ? pill.fgDim : pill.fg
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Svc.Weather.error !== "" ? "–" : Svc.Weather.ready ? Math.round(Svc.Weather.temp) + "°" : "…"
-            font.family: Theme.textFont; font.pixelSize: 14; font.weight: 700
-            color: Theme.fgMain
+            font.family: Theme.textFont; font.pixelSize: 12; font.weight: 600
+            color: pill.fg
         }
     }
 

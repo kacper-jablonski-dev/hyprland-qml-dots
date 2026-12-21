@@ -10,7 +10,7 @@ Rectangle {
     property bool armed: false
     signal activated()
 
-    width: 34; height: 34; radius: 17
+    width: 26; height: 26; radius: 13
     color: armed ? Theme.accentRed : (mouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
     Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -18,7 +18,7 @@ Rectangle {
         anchors.centerIn: parent
         text: btn.icon
         font.family: Theme.iconFont
-        font.pixelSize: 16
+        font.pixelSize: 13
         color: btn.armed ? Theme.bgCard : Theme.fgMain
     }
     Timer { id: disarm; interval: 3000; onTriggered: btn.armed = false }

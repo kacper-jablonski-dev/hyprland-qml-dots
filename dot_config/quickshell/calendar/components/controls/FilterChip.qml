@@ -17,7 +17,7 @@ Rectangle {
 
     implicitWidth:  row.implicitWidth + 22
     implicitHeight: 32
-    radius:         height / 2
+    radius:         Theme.radiusInner
     color: root.checked ? Qt.alpha(root.tint, ma.containsMouse ? 0.24 : 0.16)
                         : (ma.containsMouse ? Theme.subtleFillHover : Theme.subtleFill)
     border.width: root.checked ? 0 : 1

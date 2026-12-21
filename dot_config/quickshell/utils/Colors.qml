@@ -6,7 +6,7 @@ import Quickshell
 import "../theme.js" as Theme
 
 Singleton {
-    readonly property color bg: Qt.alpha(Theme.bgCard, 0.88)
+    readonly property color bg: Theme.bgCard   // solid since the utilitarian restyle (was 0.88 alpha)
     readonly property color hoverPill: Qt.alpha(Theme.accent, 0.15)
     readonly property color hoverPillStrong: Qt.alpha(Theme.accent, 0.25)
 

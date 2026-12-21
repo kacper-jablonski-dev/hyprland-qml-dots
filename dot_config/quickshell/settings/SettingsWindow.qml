@@ -12,7 +12,7 @@ import "../services" as Svc
 Window {
     id: win
     width: 1100
-    height: 760
+    height: 640
     title: "quickshell-settings"
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
@@ -39,7 +39,7 @@ Window {
     // Square fill: Hyprland rounds and blurs the window itself
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(Theme.bgCard, 0.95)
+        color: Theme.bgCard
         focus: true
         Keys.onEscapePressed: win.visible = false
         Keys.onPressed: e => {
@@ -64,7 +64,7 @@ Window {
 
                 Item {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 64
+                    Layout.preferredHeight: 44
                     Text {
                         anchors { left: parent.left; leftMargin: Theme.padCard; verticalCenter: parent.verticalCenter }
                         text: "Settings"
@@ -82,7 +82,7 @@ Window {
                         required property int index
                         readonly property bool on: win.current === index
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 50
+                        Layout.preferredHeight: 32
                         radius: Theme.radiusInner
                         color: on ? Theme.bgItemHover : (navMouse.containsMouse ? Theme.subtleFill : "transparent")
                         RowLayout {
@@ -133,7 +133,7 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: 20
+        radius: Theme.radiusInner
         color: "transparent"
         border.width: 1
         border.color: Theme.border

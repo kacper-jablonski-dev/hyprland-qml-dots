@@ -116,13 +116,13 @@ end
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
-        gaps_in  = 5,
-        gaps_out = 10,   -- half of the default: same as between two windows (5 + 5)
+        gaps_in  = 5,    -- Sway look (ref. ~/Downloads/desktop_13.png): ~10 px between tiles
+        gaps_out = 10,
 
-        border_size = 2,
+        border_size = 1,
 
         col = {
-            active_border   = { colors = { wal.active_border, wal.active_border2 }, angle = 45 },
+            active_border   = wal.active_border,   -- solid matugen accent, no gradient
             inactive_border = wal.inactive_border,
         },
 
@@ -136,7 +136,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 20,   -- as in quickshell-dots
+        rounding       = 0,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -144,14 +144,14 @@ hl.config({
         inactive_opacity = 1.0,
 
         shadow = {
-            enabled      = true,
+            enabled      = false,
             range        = 4,
             render_power = 3,
             color        = 0xee1a1a1a,
         },
 
         blur = {
-            enabled   = true,
+            enabled   = false,
             size      = 3,
             passes    = 1,
             vibrancy  = 0.1696,
@@ -159,7 +159,7 @@ hl.config({
     },
 
     animations = {
-        enabled = true,
+        enabled = false,   -- utilitarian: instant; flip to true for the curves below
     },
 })
 
@@ -306,6 +306,7 @@ hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("uwsm stop"))   -- log out (u
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))   -- lock
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }))   -- fake fullscreen: whole screen, app keeps its windowed UI
 hl.bind(mainMod .. " + Space", hl.dsp.global("quickshell:halogen"))              -- Halogen launcher (Quickshell)
 hl.bind("Print",               hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"))
 hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"))

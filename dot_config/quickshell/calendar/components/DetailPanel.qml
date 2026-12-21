@@ -185,7 +185,7 @@ Item {
                     Layout.fillWidth:       true
                     Layout.preferredHeight: roRow.implicitHeight + 20
                     visible: root.item !== null && !root.own
-                    radius:  12
+                    radius:  Theme.radiusInner
                     color:   Theme.subtleFill
 
                     RowLayout {

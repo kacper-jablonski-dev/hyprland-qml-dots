@@ -24,13 +24,13 @@ Item {
     Rectangle {
         id: muteBtn
         anchors.verticalCenter: parent.verticalCenter
-        width: 36; height: 36; radius: 18
+        width: 24; height: 24; radius: 12
         color: muteMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem
         Text {
             anchors.centerIn: parent
             text: root.muted ? root.mutedIcon : root.icon
             font.family: Theme.iconFont
-            font.pixelSize: 17
+            font.pixelSize: 13
             color: root.muted ? Theme.fgMuted : Theme.accent
         }
         MouseArea {
@@ -44,24 +44,23 @@ Item {
     // Track
     Item {
         id: track
-        anchors { left: muteBtn.right; right: pct.left; leftMargin: 12; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        anchors { left: muteBtn.right; right: pct.left; leftMargin: 8; rightMargin: 8; verticalCenter: parent.verticalCenter }
         height: 20
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width; height: 8; radius: 4
+            width: parent.width; height: 4; radius: 2
             color: Theme.bgItem
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(8, parent.width * root.volume); height: 8; radius: 4
+            width: Math.max(4, parent.width * root.volume); height: 4; radius: 2
             color: root.muted ? Theme.fgMuted : Theme.accent
         }
         Rectangle {    // knob
             anchors.verticalCenter: parent.verticalCenter
             x: Math.max(0, Math.min(parent.width - width, parent.width * root.volume - width / 2))
-            width: 16; height: 16; radius: 8
+            width: 12; height: 12; radius: 6
             color: root.muted ? Theme.fgMuted : Theme.accent
-            scale: drag.pressed || drag.containsMouse ? 1.15 : 1
             Behavior on scale { NumberAnimation { duration: 100 } }
         }
         MouseArea {

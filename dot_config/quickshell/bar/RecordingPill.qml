@@ -7,7 +7,8 @@ import "../services" as Svc
 Pill {
     id: pill
     clickable: true
-    padding: 12
+    padding: 9
+    tint: Theme.accentRed
     visible: Svc.Recorder.active
 
     property real now: Date.now()
@@ -26,8 +27,8 @@ Pill {
         spacing: 8
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            width: 10; height: 10; radius: 5
-            color: Theme.accentRed
+            width: 8; height: 8; radius: 4
+            color: pill.fg
             SequentialAnimation on opacity {
                 running: Svc.Recorder.active
                 loops: Animation.Infinite
@@ -38,9 +39,8 @@ Pill {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: pill.elapsed()
-            font.family: Theme.textFont; font.pixelSize: 13; font.weight: 700
-            font.features: { "tnum": 1 }
-            color: Theme.fgMain
+            font.family: Theme.textFont; font.pixelSize: 12; font.weight: 700
+            color: pill.fg
         }
     }
 

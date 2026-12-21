@@ -13,7 +13,7 @@ Rectangle {
     readonly property bool ready: d.paired && d.reachable
 
     width: parent ? parent.width : 340
-    height: 64
+    height: 44
     radius: Theme.radiusInner
     color: Theme.bgItem
     opacity: d.reachable ? 1 : 0.55
@@ -36,18 +36,18 @@ Rectangle {
     Rectangle {
         id: tile
         x: 12; anchors.verticalCenter: parent.verticalCenter
-        width: 40; height: 40; radius: 20
+        width: 28; height: 28; radius: 14
         color: Qt.alpha(Theme.accent, card.ready ? 0.18 : 0.08)
         Text {
             anchors.centerIn: parent
             text: card.d.type === "desktop" || card.d.type === "laptop" ? "\u{F0322}" : "\u{F011C}"
-            font.family: Theme.iconFont; font.pixelSize: 20
+            font.family: Theme.iconFont; font.pixelSize: 15
             color: card.ready ? Theme.accent : Theme.fgMuted
         }
     }
 
     Column {
-        anchors { left: tile.right; leftMargin: 12; right: actions.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        anchors { left: tile.right; leftMargin: 10; right: actions.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 2
         Text {
             width: parent.width
@@ -83,7 +83,7 @@ Rectangle {
         PowerButton { visible: card.ready; icon: "\u{F024B}"; onActivated: { Svc.Dashboard.close(); Svc.Phone.browse(card.d.id) } } // files
         Rectangle {                                                     // Pair
             visible: card.d.reachable && !card.d.paired && !card.d.pairRequested
-            width: pairText.implicitWidth + 24; height: 30; radius: 15
+            width: pairText.implicitWidth + 24; height: 24; radius: Theme.radiusInner
             color: pairMouse.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent
             Text {
                 id: pairText

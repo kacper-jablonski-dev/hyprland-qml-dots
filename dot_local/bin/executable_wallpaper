@@ -18,4 +18,6 @@ index="${2:-0}"
 printf '%s\n' "$file" > "$state.tmp" && mv "$state.tmp" "$state"
 
 # Then colours (templates and hooks: ~/.config/matugen/config.toml)
-matugen image "$file" --mode dark --source-color-index "$index" --quiet
+# wp-palette: the wallpaper's dominant colours as pastels, for the bar chips
+matugen image "$file" --mode dark --source-color-index "$index" --quiet \
+  --import-json-string "$("$(dirname "$0")/wp-palette" "$file" "$index")"

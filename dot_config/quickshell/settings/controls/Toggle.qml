@@ -27,7 +27,6 @@ Item {
         color:        root.checked ? Theme.accent : Theme.bgItem
         border.width: root.checked ? 0 : 1
         border.color: Theme.border
-        scale:        mouse.pressed ? 0.94 : 1.0
         Behavior on color { ColorAnimation { duration: 150 } }
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 

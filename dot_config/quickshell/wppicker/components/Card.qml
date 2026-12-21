@@ -56,7 +56,7 @@ Item {
     Rectangle {
         readonly property int off: 6
         anchors { fill: parent; margins: -(off + border.width) }
-        radius:       Theme.radiusOuter + off + border.width
+        radius:       Theme.radiusOuter > 0 ? Theme.radiusOuter + off + border.width : 0
         color:        "transparent"
         border.width: 4
         border.color: root.carousel.pc.accent

@@ -55,8 +55,8 @@ PanelWindow {
     anchors.bottom: true
     margins.bottom: 90
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: 300
-    implicitHeight: 56
+    implicitWidth: 260
+    implicitHeight: 36
     color: "transparent"
     mask: Region {}                       // click-through
     WlrLayershell.layer: WlrLayer.Overlay
@@ -70,9 +70,7 @@ PanelWindow {
         border.width: 1
         border.color: Theme.border
         opacity: win.shown ? 1 : 0
-        scale: win.shown ? 1 : 0.92
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
 
         readonly property bool micMuted: win.source?.audio?.muted ?? false
         readonly property bool dim: win.mode === "volume" ? win.muted : micMuted
@@ -80,27 +78,27 @@ PanelWindow {
         // Icon
         Text {
             id: icon
-            anchors { left: parent.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
-            width: 24
+            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+            width: 18
             horizontalAlignment: Text.AlignHCenter
             text: win.mode === "mic"
                   ? (card.micMuted ? "\u{F036D}" : "\u{F036C}")
                   : (win.muted ? "\u{F0581}" : win.percent < 34 ? "\u{F057F}" : win.percent < 67 ? "\u{F0580}" : "\u{F057E}")
             font.family: Theme.iconFont
-            font.pixelSize: 20
+            font.pixelSize: 15
             color: card.dim ? Theme.fgMuted : Theme.accent
         }
 
         // Volume: level bar + percent
         Item {
             visible: win.mode === "volume"
-            anchors { left: icon.right; leftMargin: 14; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
+            anchors { left: icon.right; leftMargin: 10; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
             height: 24
 
             Rectangle {
                 id: track
                 anchors { left: parent.left; right: label.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                height: 8; radius: 4
+                height: 4; radius: 2
                 color: Theme.bgItem
                 Rectangle {
                     height: parent.height; radius: parent.radius
@@ -112,11 +110,11 @@ PanelWindow {
             Text {
                 id: label
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                width: 40
+                width: 36
                 horizontalAlignment: Text.AlignRight
                 text: win.muted ? "Muted" : win.percent + "%"
                 font.family: Theme.textFont
-                font.pixelSize: 14
+                font.pixelSize: 12
                 font.weight: 700
                 color: card.dim ? Theme.fgMuted : Theme.fgMain
             }
@@ -128,7 +126,7 @@ PanelWindow {
             anchors { left: icon.right; leftMargin: 14; verticalCenter: parent.verticalCenter }
             text: card.micMuted ? "Microphone muted" : "Microphone on"
             font.family: Theme.textFont
-            font.pixelSize: 14
+            font.pixelSize: 12
             font.weight: 700
             color: card.dim ? Theme.fgMuted : Theme.fgMain
         }

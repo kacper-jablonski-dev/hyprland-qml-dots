@@ -15,11 +15,11 @@ Tile {
     ColumnLayout {
         id: layout
         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.padCard + 4 }
-        spacing: 14
+        spacing: 8
 
         RowLayout {
             spacing: 8
-            Text { text: "\u{F02CA}"; font.family: Theme.iconFont; font.pixelSize: 18; color: Theme.accent }
+            Text { text: "\u{F02CA}"; font.family: Theme.iconFont; font.pixelSize: 14; color: Theme.accent }
             Text { text: "Storage"; font.family: Theme.textFont; font.pixelSize: 15; font.weight: 600; color: Theme.fgMain }
         }
 

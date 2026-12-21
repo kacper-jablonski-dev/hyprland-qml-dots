@@ -16,7 +16,7 @@ Rectangle {
 
     implicitWidth:  row.implicitWidth + 6
     implicitHeight: 32
-    radius:         height / 2
+    radius:         Theme.radiusInner
     color:          Theme.subtleFill
     border.width:   1
     border.color:   Theme.outline
@@ -36,7 +36,7 @@ Rectangle {
 
                 implicitWidth:  segLbl.implicitWidth + 22
                 implicitHeight: root.height - 6
-                radius:         height / 2
+                radius:         Theme.radiusInner
                 color: on ? Theme.accent : (segMa.containsMouse ? Theme.subtleFillHover : "transparent")
                 Behavior on color { ColorAnimation { duration: 120 } }
 

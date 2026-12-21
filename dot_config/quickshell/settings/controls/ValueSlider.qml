@@ -23,8 +23,8 @@ Rectangle {
 
     signal moved(int v)
 
-    height: 62
-    radius: 12
+    height: 48
+    radius: Theme.radiusInner
     color: Theme.subtleFill
 
     RowLayout {
@@ -60,7 +60,7 @@ Rectangle {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 6
+                        radius: Theme.radiusInner
                         color: valHover.containsMouse
                                ? Qt.alpha(Theme.accent, 0.12)
                                : "transparent"
@@ -92,7 +92,7 @@ Rectangle {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 6
+                        radius: Theme.radiusInner
                         visible: vs.editing
                         color: Qt.alpha(Theme.accent, 0.12)
                         border.width: 1

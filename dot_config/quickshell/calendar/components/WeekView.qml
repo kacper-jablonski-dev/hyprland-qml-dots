@@ -70,7 +70,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width:  Math.max(26, num.implicitWidth + 14)
                             height: 26
-                            radius: 13
+                            radius: Theme.radiusInner
                             color:  head.isToday ? Theme.accent : "transparent"
                             border.width: head.isSel && !head.isToday ? 2 : 0
                             border.color: Theme.accent
@@ -132,7 +132,7 @@ Item {
 
                             width:  adCol.width
                             height: root.chipH - 2
-                            radius: 8
+                            radius: Theme.radiusInner
                             color:  own ? Theme.accent : Qt.alpha(root.menu.colorOf(modelData), 0.09)
                             border.width: root.menu.selectedKey === modelData.key ? 2 : 0
                             border.color: Theme.fgMain

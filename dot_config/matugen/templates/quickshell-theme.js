@@ -3,20 +3,31 @@
 // Copied from quickshell-dots by Juliuszjk (github.com/Juliuszjk/quickshell-dots), AGPL-3.0.
 // Matugen template: renders ~/.config/quickshell/theme.js. Edit this, never theme.js.
 
-// Matugen generated colors — single source of truth
-var bgPanel = "#E6{{colors.surface.default.hex_stripped}}"
-var bgCard  = "{{colors.surface.default.hex}}"
-var bgItem  = "{{colors.surface_container_highest.default.hex}}"
-var bgItemHover = "{{colors.surface_variant.default.hex}}"
-var bgOSD   = "#F2{{colors.surface.default.hex_stripped}}"
+// Surfaces and text: fixed neutral greys (utilitarian / Sway look, 2026-12-20).
+// Colour comes only from matugen: the accent (primary of the picked scheme) and
+// the chip colours (each dominant wallpaper colour as a pastel, ~/.local/bin/wp-palette).
+var bgPanel = "#1c1f24"
+var bgCard  = "#1c1f24"
+var bgItem  = "#2a2e35"
+var bgItemHover = "#353a42"
+var bgOSD   = "#1c1f24"
 
-var fgMain  = "{{colors.on_surface.default.hex}}"
-var fgMuted = "{{colors.on_surface_variant.default.hex}}"
-var fgOnAccent = "{{colors.on_primary.default.hex}}"
+var fgMain  = "#d6d9de"
+var fgMuted = "#9097a1"
+var fgOnAccent = "#16181c"
 
 var accent = "{{colors.primary.default.hex}}"
-var accentBlue = "{{colors.secondary.default.hex}}"
+var accentBlue = "{{chips.c1}}"
 var accentRed  = "{{colors.error.default.hex}}"
+
+// Bar chips: 1–4 wallpaper colours; chip0 == accent. Past chipCount they repeat.
+var chipCount = {{chips.count}}
+var chip0 = "{{chips.c0}}"
+var chip1 = "{{chips.c1}}"
+var chip2 = "{{chips.c2}}"
+var chip3 = "{{chips.c3}}"
+var chips = [chip0, chip1, chip2, chip3]
+var fgOnChip = "#16181c"
 
 // Aliases for compatibility
 var textPrimary   = fgMain
@@ -27,24 +38,25 @@ var accentSlider2 = accentBlue
 var weatherColor  = fgMuted
 
 // Lines, hovers, misc
-var border          = "#80{{colors.outline.default.hex_stripped}}"
-var outline         = "#33{{colors.outline.default.hex_stripped}}"
-var outlineHover    = "#4D{{colors.outline.default.hex_stripped}}"
-var subtleFill      = "#0D{{colors.on_surface.default.hex_stripped}}"
-var subtleFillHover = "#26{{colors.on_surface.default.hex_stripped}}"
-var hoverSpotlight  = "#24{{colors.on_surface.default.hex_stripped}}"
+var border          = "#4b515b"
+var outline         = "#33363c"
+var outlineHover    = "#4b515b"
+var subtleFill      = "#0Dd6d9de"
+var subtleFillHover = "#26d6d9de"
+var hoverSpotlight  = "#24d6d9de"
 
-// Sizing
-var radiusOuter = 24
-var radiusInner = 16
+// Sizing: compact, KDE-like density (utilitarian restyle, 2026-12-20).
+// Panels square like the windows; buttons and items barely rounded.
+var radiusOuter = 0
+var radiusInner = 3
 
-var padCard = 12
-var gapCard = 10
+var padCard = 8
+var gapCard = 6
 
-var btnH = 54
-var itemH = 40
-var sliderH = 24
+var btnH = 30
+var itemH = 26
+var sliderH = 16
 
-// Fonts
-var textFont = 'Inter'
+// Fonts: monospace everywhere, as in Sway setups
+var textFont = 'JetBrainsMono Nerd Font'
 var iconFont = 'JetBrainsMono Nerd Font Propo'

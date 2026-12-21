@@ -31,7 +31,7 @@ Rectangle {
     ClippingRectangle {
         id: tile
         x: 10; y: 10
-        width: 36; height: 36; radius: 18
+        width: 28; height: 28; radius: 14
         color: Qt.alpha(h.critical ? Theme.accentRed : Theme.accent, 0.15)
         IconImage {
             anchors.fill: parent
@@ -43,7 +43,7 @@ Rectangle {
             visible: item.h.icon === ""
             text: "\u{F009A}"
             font.family: Theme.iconFont
-            font.pixelSize: 16
+            font.pixelSize: 13
             color: Theme.accent
         }
     }

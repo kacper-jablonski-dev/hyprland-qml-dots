@@ -46,7 +46,7 @@ Column {
         property string hint: ""
         property bool ok: true
         height: 36
-        radius: 18
+        radius: Theme.radiusInner
         color: Theme.bgItem
         border.width: !ok || inp.activeFocus ? 1 : 0
         border.color: ok ? Theme.accent : Theme.accentRed
@@ -121,7 +121,7 @@ Column {
     Row {
         spacing: 8
         Rectangle {
-            height: 34; width: saveLabel.implicitWidth + 32; radius: 17
+            height: 34; width: saveLabel.implicitWidth + 32; radius: Theme.radiusInner
             color: form.canSave ? (save.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : Theme.bgItem
             Text {
                 id: saveLabel

@@ -43,43 +43,43 @@ Pill {
     PwObjectTracker { objects: [root.sink] }
 
     Row {
-        spacing: 12
+        spacing: 9
         Row {
             id: netPart
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+            spacing: 6
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.wired ? "\u{F0200}" : root.wifi ? root.wifiGlyph(root.wifiNet) : "\u{F092E}"
-                color: (root.wired || root.wifi) ? (root.limited ? Theme.accentRed : Theme.accent) : Theme.fgMuted
+                color: (root.wired || root.wifi) && !root.limited ? root.fg : root.fgDim
                 font.family: Theme.iconFont
-                font.pixelSize: 16
+                font.pixelSize: 13
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.adapter !== null
                 text: !root.adapter?.enabled ? "\u{F00B2}" : root.btConnected ? "\u{F00B1}" : "\u{F00AF}"
-                color: root.btConnected ? Theme.accent : Theme.fgMuted
+                color: root.btConnected ? root.fg : root.fgDim
                 font.family: Theme.iconFont
-                font.pixelSize: 16
+                font.pixelSize: 13
             }
         }
         Row {
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
+            spacing: 4
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.muted ? "\u{F0581}" : (root.percent < 34 ? "\u{F057F}" : root.percent < 67 ? "\u{F0580}" : "\u{F057E}")
-                color: root.muted ? Theme.fgMuted : Theme.accent
+                color: root.muted ? root.fgDim : root.fg
                 font.family: Theme.iconFont
-                font.pixelSize: 16
+                font.pixelSize: 13
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.percent + "%"
-                color: root.muted ? Theme.fgMuted : Theme.fgMain
+                color: root.muted ? root.fgDim : root.fg
                 font.family: Theme.textFont
-                font.pixelSize: 14
+                font.pixelSize: 12
                 font.weight: 600
             }
         }

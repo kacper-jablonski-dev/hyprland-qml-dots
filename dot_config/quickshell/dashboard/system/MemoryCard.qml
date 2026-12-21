@@ -25,7 +25,7 @@ Tile {
             Text {
                 text:           "󰍛"
                 font.family:    Theme.iconFont
-                font.pixelSize: 18
+                font.pixelSize: 14
                 color:          root.accent
             }
             Text {
@@ -40,7 +40,7 @@ Tile {
         CircularProgress {
             Layout.topMargin: 8
             Layout.alignment: Qt.AlignHCenter
-            implicitSize: 112
+            implicitSize: 84
             thickness:    8
             startAngle:   135
             sweepAngle:   270
@@ -55,7 +55,7 @@ Tile {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text:           Svc.SystemStats.ram + "%"
                     font.family:    Theme.textFont
-                    font.pixelSize: 22
+                    font.pixelSize: 18
                     font.weight:    700
                     color:          root.accent
                 }

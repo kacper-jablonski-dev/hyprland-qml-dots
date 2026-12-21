@@ -16,7 +16,7 @@ Rectangle {
     signal fieldTextChanged(string t)
     signal fieldAccepted()
 
-    height: 38; radius: 8
+    height: 38; radius: Theme.radiusInner
     color:  ti.activeFocus
             ? Qt.alpha(Theme.accent, 0.08)
             : Qt.alpha(Theme.fgMain, 0.05)

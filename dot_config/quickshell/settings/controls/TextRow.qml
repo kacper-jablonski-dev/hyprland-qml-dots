@@ -14,8 +14,8 @@ Rectangle {
     property string placeholder: ""
     signal accepted(string text)
 
-    implicitHeight: 62
-    radius: 12
+    implicitHeight: 44
+    radius: Theme.radiusInner
     color: Theme.subtleFill
 
     function commit() { if (field.text !== row.value) row.accepted(field.text.trim()) }
@@ -37,8 +37,8 @@ Rectangle {
         }
         Rectangle {
             Layout.preferredWidth: 220
-            Layout.preferredHeight: 34
-            radius: 10
+            Layout.preferredHeight: 28
+            radius: Theme.radiusInner
             color: Theme.bgItem
             border.width: 1
             border.color: field.activeFocus ? Theme.accent : "transparent"

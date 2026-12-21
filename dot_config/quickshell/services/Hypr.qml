@@ -22,6 +22,32 @@ Singleton {
     readonly property bool specialShown: Boolean(Hyprland.focusedMonitor?.lastIpcObject?.specialWorkspace?.name)
 
     // Class from the last IPC snapshot, or the Wayland app id
+    // The last focused window of each workspace (id → toplevel), so every
+    // monitor's bar can show its own title, not only the focused monitor's
+    property var lastByWs: ({})
+    Connections {
+        target: Hyprland
+        function onActiveToplevelChanged() {
+            const t = Hyprland.activeToplevel
+            const id = t?.workspace?.id
+            if (!id || root.lastByWs[id] === t) return
+            const m = Object.assign({}, root.lastByWs)
+            m[id] = t
+            root.lastByWs = m
+        }
+    }
+    // The window whose title a monitor's bar shows: the focused one when it is on
+    // this monitor's workspace, else that workspace's last focused (or first) window
+    function titleWindowFor(monitor) {
+        const ws = monitor?.activeWorkspace
+        if (!ws) return null
+        const a = Hyprland.activeToplevel
+        if (a && a.workspace?.id === ws.id) return a
+        const wins = root.wsMap[ws.id] ?? []
+        const last = root.lastByWs[ws.id]
+        return (last && wins.includes(last)) ? last : (wins[0] ?? null)
+    }
+
     function classOf(t) { return t?.lastIpcObject?.class || t?.wayland?.appId || "" }
 
     // Icons.forApp walks the whole map, so results are cached per class + title.
