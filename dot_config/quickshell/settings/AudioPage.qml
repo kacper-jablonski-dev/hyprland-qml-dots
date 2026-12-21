@@ -35,14 +35,15 @@ Page {
         signal picked()
 
         Layout.fillWidth: true
-        implicitHeight: 52
+        implicitHeight: content.implicitHeight + 20   // sized by its content: name row + slider row
         radius: Theme.radiusInner
         color: Theme.subtleFill
         border.width: 1
         border.color: isDefault ? Qt.alpha(Theme.accent, 0.35) : "transparent"
 
         ColumnLayout {
-            anchors { fill: parent; leftMargin: 12; rightMargin: 12; topMargin: 10; bottomMargin: 10 }
+            id: content
+            anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 12; rightMargin: 12; topMargin: 10 }
             spacing: 6
             RowLayout {
                 Layout.fillWidth: true

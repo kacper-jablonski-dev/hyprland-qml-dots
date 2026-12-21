@@ -181,7 +181,7 @@ Item {
                         required property var modelData
                         readonly property bool isSelected: popup.sameDay(modelData.date, popup.selected)
                         width: content.width / 7
-                        height: 30
+                        height: 34   // 26 px circle, then a row for the dots below it
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 1
@@ -202,9 +202,10 @@ Item {
                                  : cell.modelData.weekend ? Theme.accentBlue : Theme.fgMain
                             opacity: cell.modelData.inMonth ? 1 : 0.35
                         }
-                        // Up to three event dots
+                        // Up to three event dots, under the circle so a highlight never hides them
                         Row {
-                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 1 }
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 29
                             spacing: 2
                             Repeater {
                                 model: Math.min(3, cell.modelData.count)
