@@ -16,6 +16,10 @@ import "wppicker" as WpPicker
 import "services" as Svc
 
 ShellRoot {
+    // Services start on first use: this starts Power with the shell, for its
+    // battery warnings, profile toasts and `qs ipc call power`
+    readonly property bool powerStarted: Svc.Power.hasBattery
+
     // One wallpaper and one bar per connected screen
     Variants {
         model: Quickshell.screens

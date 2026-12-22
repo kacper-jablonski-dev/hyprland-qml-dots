@@ -116,6 +116,11 @@ if [[ $machine == laptop ]] && ! systemctl is-enabled --quiet bluetooth.service 
     ask "Enable Bluetooth (bluetooth.service)?" && sudo systemctl enable --now bluetooth.service
 fi
 
+# Power profiles on the dashboard need the daemon running (KDE uses the same one)
+if ! systemctl is-active --quiet power-profiles-daemon.service 2>/dev/null; then
+    ask "Enable power profiles (power-profiles-daemon.service)?" && sudo systemctl enable --now power-profiles-daemon.service
+fi
+
 say "Done. Next:"
 cat <<MSG
   - Log out and pick "Hyprland (uwsm-managed)" in the login screen (Plasma stays as it was).

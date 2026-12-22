@@ -299,64 +299,72 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal), { description = "Apps: terminal (kitty)" })
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Windows: close" })
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("uwsm stop"))   -- log out (uwsm way)
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))   -- lock
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }))   -- fake fullscreen: whole screen, app keeps its windowed UI
-hl.bind(mainMod .. " + Space", hl.dsp.global("quickshell:halogen"))              -- Halogen launcher (Quickshell)
-hl.bind("Print",               hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"))
-hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"))
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("uwsm stop"), { description = "Session: log out" })  -- log out (uwsm way)
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), { description = "Session: lock" })  -- lock
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "Session: reload Hyprland config" })
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: fullscreen" })
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }), { description = "Windows: fake fullscreen (fills the screen, app doesn't know)" })  -- fake fullscreen: whole screen, app keeps its windowed UI
+hl.bind(mainMod .. " + Space", hl.dsp.global("quickshell:halogen"), { description = "Shell: Halogen launcher" })  -- Halogen launcher (Quickshell)
+hl.bind("Print",               hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"), { description = "Tools: screenshot of an area" })
+hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"), { description = "Tools: screenshot of the screen" })
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"), { description = "Tools: screenshot of an area, annotate" })
 -- Same, for keyboards without a Print key (Keychron K1 Max)
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"))
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"))
-hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"))
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/ocr"))   -- OCR: area → text in the clipboard
-hl.bind(mainMod .. " + ALT + T",   hl.dsp.exec_cmd("~/.local/bin/translate"))         -- translate highlighted text (pl ↔ en)
-hl.bind(mainMod .. " + CTRL + T",  hl.dsp.exec_cmd("~/.local/bin/translate --ocr"))   -- translate a screen area
-hl.bind(mainMod .. " + R",          hl.dsp.exec_cmd("~/.local/bin/record toggle"))   -- record an area / stop
-hl.bind(mainMod .. " + CTRL + R",   hl.dsp.exec_cmd("~/.local/bin/record screen"))   -- record the focused monitor
-hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("~/.local/bin/colorpick"))       -- colour picker → clipboard
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- kitty --class yazi yazi"))   -- Yazi
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("uwsm app -- \"$(xdg-settings get default-web-browser)\""))   -- default browser
-hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))   -- float / tile
-hl.bind(mainMod .. " + V", hl.dsp.global("quickshell:halogen-clipboard"))       -- clipboard history (Halogen)
-hl.bind(mainMod .. " + K", hl.dsp.global("quickshell:calendar"))                    -- calendar window (Quickshell)
-hl.bind(mainMod .. " + I", hl.dsp.global("quickshell:settings"))                    -- settings window (Quickshell)
-hl.bind(mainMod .. " + W", hl.dsp.global("quickshell:wallpaper"))                   -- wallpaper picker (Quickshell)
-hl.bind(mainMod .. " + N", hl.dsp.global("quickshell:dashboard"))                   -- dashboard (Quickshell)
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"), { description = "Tools: screenshot of an area" })
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"), { description = "Tools: screenshot of an area, annotate" })
+hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"), { description = "Tools: screenshot of the screen" })
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/ocr"), { description = "Tools: OCR, area → text in the clipboard" })  -- OCR: area → text in the clipboard
+hl.bind(mainMod .. " + ALT + T",   hl.dsp.exec_cmd("~/.local/bin/translate"), { description = "Tools: translate highlighted text (pl ↔ en)" })  -- translate highlighted text (pl ↔ en)
+hl.bind(mainMod .. " + CTRL + T",  hl.dsp.exec_cmd("~/.local/bin/translate --ocr"), { description = "Tools: translate a screen area" })  -- translate a screen area
+hl.bind(mainMod .. " + R",          hl.dsp.exec_cmd("~/.local/bin/record toggle"), { description = "Tools: record an area (again: stop)" })  -- record an area / stop
+hl.bind(mainMod .. " + CTRL + R",   hl.dsp.exec_cmd("~/.local/bin/record screen"), { description = "Tools: record the screen" })  -- record the focused monitor
+hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("~/.local/bin/colorpick"), { description = "Tools: colour picker → clipboard" })  -- colour picker → clipboard
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "Apps: file manager (Dolphin)" })
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- kitty --class yazi yazi"), { description = "Apps: Yazi (terminal file manager)" })  -- Yazi
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("uwsm app -- \"$(xdg-settings get default-web-browser)\""), { description = "Apps: web browser" })  -- default browser
+hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: float / tile" })  -- float / tile
+hl.bind(mainMod .. " + V", hl.dsp.global("quickshell:halogen-clipboard"), { description = "Shell: clipboard history" })  -- clipboard history (Halogen)
+hl.bind(mainMod .. " + K", hl.dsp.global("quickshell:calendar"), { description = "Shell: calendar" })  -- calendar window (Quickshell)
+hl.bind(mainMod .. " + I", hl.dsp.global("quickshell:settings"), { description = "Shell: settings" })  -- settings window (Quickshell)
+hl.bind(mainMod .. " + W", hl.dsp.global("quickshell:wallpaper"), { description = "Shell: wallpaper picker" })  -- wallpaper picker (Quickshell)
+hl.bind(mainMod .. " + N", hl.dsp.global("quickshell:dashboard"), { description = "Shell: dashboard" })  -- dashboard (Quickshell)
+-- Alt+Tab: back to the previous window (again: forth). Super+Tab: every window,
+-- in Halogen. Super+/: the list of all these keys (from their descriptions).
+hl.bind("ALT + Tab", function()
+    local w = hl.get_last_window()
+    if w then hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address })) end
+end, { description = "Windows: previous window (again: back)" })
+hl.bind(mainMod .. " + Tab", hl.dsp.global("quickshell:halogen-windows"), { description = "Windows: pick from all windows (Halogen)" })
+hl.bind(mainMod .. " + slash", hl.dsp.global("quickshell:keys"), { description = "Shell: this list of keys" })
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Windows: pseudo-tile (keep size in its tile)" })
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { description = "Windows: swap split direction" })  -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }), { description = "Windows: focus left" })
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "Windows: focus right" })
+hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }), { description = "Windows: focus up" })
+hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }), { description = "Windows: focus down" })
 
 -- Switch workspaces with mainMod + [1-9]; move the active window with mainMod + SHIFT + [1-9].
 -- Nine workspaces: on the desktop blocks of three per monitor (hosts/desktop.lua).
 for i = 1, 9 do
-    hl.bind(mainMod .. " + " .. i,           hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. i,   hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. i,           hl.dsp.focus({ workspace = i }),         { description = "Workspaces: go to " .. i })
+    hl.bind(mainMod .. " + SHIFT + " .. i,   hl.dsp.window.move({ workspace = i }),   { description = "Workspaces: move window to " .. i })
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + ALT + S",   hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"), { description = "Workspaces: show / hide the scratchpad" })
+hl.bind(mainMod .. " + ALT + S",   hl.dsp.window.move({ workspace = "special:magic" }), { description = "Workspaces: move window to the scratchpad" })
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: next (wheel)" })
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: previous (wheel)" })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { description = "Windows: move (drag)", mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { description = "Windows: resize (drag)", mouse = true })
 
 -- Every press (left / right / middle) tells Quickshell, which closes its open
 -- popups when the press is outside them. Non-consuming: the click still goes
@@ -381,18 +389,18 @@ hl.on("input.keyboard.key", function(code, _, state)
 end)
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("~/.local/bin/brightness up"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("~/.local/bin/brightness down"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { description = "Media: volume up", locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { description = "Media: volume down", locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { description = "Media: mute", locked = true, repeating = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { description = "Media: mute microphone", locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("~/.local/bin/brightness up"), { description = "Media: brightness up", locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("~/.local/bin/brightness down"), { description = "Media: brightness down", locked = true, repeating = true })
 
 -- Requires playerctl
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { description = "Media: next track", locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: play / pause", locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: play / pause", locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { description = "Media: previous track", locked = true })
 
 
 --------------------------------

@@ -61,3 +61,5 @@ translate-shell
 matugen
 python-pillow
 qt6-5compat
+# Power profiles (Saver / Balanced / Performance on the dashboard), the same service KDE uses
+power-profiles-daemon

@@ -8,12 +8,14 @@ import Quickshell.Hyprland
 // while `open` is true (LazyLoader in shell.qml), on the monitor that had focus.
 //   Super+Space  → quickshell:halogen            (everything)
 //   Super+V      → quickshell:halogen-clipboard  (clipboard mode)
+//   Super+Tab    → quickshell:halogen-windows    (open windows)
+//   Super+/      → quickshell:keys               (keyboard shortcuts)
 //   qs ipc call halogen toggle|clipboard|close
 Singleton {
     id: root
 
     property bool   open: false
-    property string startMode: ""     // "", "a", "w", "c", "e", "?", "s", "t"
+    property string startMode: ""     // "", "a", "w", "c", "e", "?", "s", "t", "k"
     property string screenName: ""
     property string startText: ""     // typed into the field on open (IPC search)
 
@@ -38,6 +40,16 @@ Singleton {
         name: "halogen"
         description: "Open or close Halogen"
         onPressed: root.show("")
+    }
+    GlobalShortcut {
+        name: "halogen-windows"
+        description: "Halogen: open windows"
+        onPressed: root.show("w")
+    }
+    GlobalShortcut {
+        name: "keys"
+        description: "Halogen: list of keyboard shortcuts"
+        onPressed: root.show("k")
     }
     GlobalShortcut {
         name: "halogen-clipboard"

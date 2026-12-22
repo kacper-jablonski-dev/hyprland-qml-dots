@@ -11,8 +11,8 @@ import "../services" as Svc
 // open starts clean.
 // Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard "),
 // Emoji (/e  or "emoji "), Web (?), SSH (/s  or "ssh "), Timers (/t  or
-// "timer "). "x/" works like "/x ". "/h", "h/" or "help" lists all of them
-// (Enter switches). Tab / Shift+Tab cycle them, Backspace on
+// "timer "), Keys (/k  or "keys ", Super+/: every Hyprland shortcut).
+// "x/" works like "/x ". "/h", "h/" or "help" lists all of them (Enter switches). Tab / Shift+Tab cycle them, Backspace on
 // an empty field goes back to All. All also lists power actions and tools
 // ("System"), SSH hosts from ~/.ssh/config, a few emoji and a web search row
 // at the end.
@@ -42,7 +42,8 @@ PanelWindow {
         { key: "e", name: "Emoji",      glyph: "󰞅" },
         { key: "?", name: "Web",        glyph: "󰖟" },
         { key: "s", name: "SSH",        glyph: "\u{F08C0}" },
-        { key: "t", name: "Timers",     glyph: "\u{F051B}" }
+        { key: "t", name: "Timers",     glyph: "\u{F051B}" },
+        { key: "k", name: "Keys",       glyph: "\u{F030C}" }
     ]
     // Power action waiting for its second Enter (reboot, shut down…)
     property string armed: ""
@@ -72,6 +73,10 @@ PanelWindow {
     System { id: sys }
     TimerRows { id: timerRows }
     Ssh { id: ssh }
+    KeyList {
+        id: keys
+        onBindsChanged: if (win.mode === "k") win.refresh(true)
+    }
 
     // Time left in the timer list counts down while it is shown
     Timer {
@@ -132,6 +137,7 @@ PanelWindow {
         else if (mode === "c")   rows = clip ? clip.search(q, 200) : []
         else if (mode === "s")   rows = ssh.search(q, 50, true)
         else if (mode === "t")   rows = timerRows.search(q)
+        else if (mode === "k")   rows = keys.search(q)
 
         results.clear()
         if (rows.length > 0) results.append(rows)
@@ -147,12 +153,12 @@ PanelWindow {
     function textEdited() {
         const t = field.text
         if (mode === "") {
-            // Prefixes: "/a x", "a/x", "/w", "/c", "/e", "/s", "/t",
-            // "clipboard x", "emoji x", "ssh x", "timer x", "?x"
-            const m = t.match(/^(?:\/([awcest])\s|([awcest])\/|(clipboard|emoji|ssh|timers?)\s|(\?)\s?)(.*)$/)
+            // Prefixes: "/a x", "a/x", "/w", "/c", "/e", "/s", "/t", "/k",
+            // "clipboard x", "emoji x", "ssh x", "timer x", "keys x", "?x"
+            const m = t.match(/^(?:\/([awcestk])\s|([awcestk])\/|(clipboard|emoji|ssh|timers?|keys)\s|(\?)\s?)(.*)$/)
             if (m) {
                 const rest = m[5]
-                const words = { clipboard: "c", emoji: "e", ssh: "s", timer: "t", timers: "t" }
+                const words = { clipboard: "c", emoji: "e", ssh: "s", timer: "t", timers: "t", keys: "k" }
                 mode = m[3] ? words[m[3]] : (m[1] || m[2] || m[4])
                 Qt.callLater(() => { field.text = rest })
                 return
@@ -196,7 +202,8 @@ PanelWindow {
         e: ["e/  ·  emoji ", "emoji, Enter copies"],
         "?": ["?", "web search; an address opens directly"],
         s: ["s/  ·  ssh ", "hosts from ~/.ssh/config, or user@host"],
-        t: ["t/  ·  timer ", "10m tea · 1h30m · 14:30 meeting; Enter on one cancels"]
+        t: ["t/  ·  timer ", "10m tea · 1h30m · 14:30 meeting; Enter on one cancels"],
+        k: ["k/  ·  keys  ·  Super+/", "every keyboard shortcut, searchable"]
     })
     function helpRows() {
         const rows = modes.filter(m => m.key !== "").map(m => ({
@@ -206,7 +213,7 @@ PanelWindow {
             ["Calculator", "type a sum (2+2, 20% of 80, 10 usd to pln); = in front forces it", "󰪚"],
             ["Power, tools", "type power or tools to list them all; reboot / shut down ask twice", "󰐥"],
             ["Keys", "Tab / ⇧Tab switch mode · Backspace on empty: back to All · Esc closes", "\u{F030C}"],
-            ["Shortcuts", "Super+Space Halogen · Super+V clipboard · click the timer chip: timers", "\u{F030C}"]
+            ["Shortcuts", "Super+Space Halogen · Super+V clipboard · Super+Tab windows · Super+/ all keys", "\u{F030C}"]
         ]
         return rows.concat(more.map(x => ({ section: "Also", kind: "hint", name: x[0], sub: x[1],
                                             icon: "", glyph: x[2], action: "", extra: "" })))

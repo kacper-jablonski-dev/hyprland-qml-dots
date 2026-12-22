@@ -1,4 +1,4 @@
-# Laptop only: brightness OSD, Wi-Fi/Bluetooth menu, (power profiles: decide on the laptop, CachyOS may already ship one)
+# Laptop only: brightness OSD, Wi-Fi/Bluetooth menu (power profiles are in common.txt)
 brightnessctl
 bluez
 bluez-utils

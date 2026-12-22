@@ -20,6 +20,8 @@ import "../calendar"
 //            Weather (now, next 24 h, 5-day curve);
 //            Tab / Shift+Tab switch
 //   toggles: do not disturb, caffeine (no lock or screen-off), game mode, night light, mic
+//   power:   Saver / Balanced / Performance (power-profiles-daemon, like KDE);
+//            laptop: battery %, time left / to full, health
 //   sliders: output and microphone volume
 //   devices: KDE Connect phone/laptop (battery, ring, send file, files, pair)
 //   history: notifications grouped by day (Today / Yesterday open, older folded;
@@ -249,6 +251,41 @@ PanelWindow {
                             on: !micMuted
                             onClicked: if (win.source?.audio) win.source.audio.muted = !micMuted
                         }
+                    }
+
+                    // Power profile (power-profiles-daemon, as in KDE) and, on a laptop,
+                    // the battery: level, time left / to full, health
+                    Row {
+                        id: powerRow
+                        width: parent.width
+                        spacing: 6
+                        readonly property var shown: Svc.Power.profiles.filter(p => !p.perf || Svc.Power.hasPerformance)
+                        readonly property real cell: (width - (shown.length - 1) * spacing) / shown.length
+                        Repeater {
+                            model: powerRow.shown
+                            Rectangle {
+                                required property var modelData
+                                readonly property bool on: Svc.Power.profile === modelData.id
+                                width: powerRow.cell; height: 28
+                                radius: Theme.radiusInner
+                                color: on ? Theme.accent : (pMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.icon; font.family: Theme.iconFont; font.pixelSize: 14; color: on ? Theme.fgOnAccent : Theme.fgMuted }
+                                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.name; font.family: Theme.textFont; font.pixelSize: 12; font.weight: on ? 700 : 500; color: on ? Theme.fgOnAccent : Theme.fgMain }
+                                }
+                                MouseArea { id: pMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Svc.Power.setProfile(modelData.id) }
+                            }
+                        }
+                    }
+                    Text {
+                        visible: Svc.Power.hasBattery
+                        width: parent.width
+                        text: Svc.Power.icon() + "  " + Svc.Power.percent + " %  ·  " + Svc.Power.status()
+                              + (Svc.Power.health >= 0 ? "  ·  health " + Svc.Power.health + " %" : "")
+                        font.family: Theme.textFont; font.pixelSize: 12
+                        color: Svc.Power.low ? Theme.accentRed : Theme.fgMuted
                     }
 
                     // Volume
