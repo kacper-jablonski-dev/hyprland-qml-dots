@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# brightness up|down [step]   change the laptop screen's brightness (default 5 %)
+#   and show it in the OSD.
+# 0-100 % covers only the range the panel reacts to, on a perceptual (x^4) curve.
+# Measured on the laptop (amdgpu_bl1): everything up to 38 % of the plain curve
+# (raw 1403 of 65535) gives the same minimum backlight, so 0 % starts there.
+set -euo pipefail
+
+floor=0.38
+step="${2:-5}"
+case "${1:-}" in
+    up)   ;;
+    down) step="-$step" ;;
+    *)    echo "usage: brightness up|down [step]" >&2; exit 2 ;;
+esac
+
+# brightnessctl -m: device,class,current,percent,max
+IFS=, read -r dev _ cur _ max < <(brightnessctl -m -c backlight)
+
+read -r raw pct < <(LC_ALL=C awk -v cur="$cur" -v max="$max" -v lo="$floor" -v step="$step" 'BEGIN {
+    p = int(((cur / max) ^ 0.25 - lo) / (1 - lo) * 100 + 0.5)
+    if (p < 0) p = 0
+    p += step
+    if (p < 0) p = 0
+    if (p > 100) p = 100
+    printf "%d %d\n", (lo + (1 - lo) * p / 100) ^ 4 * max + 0.5, p
+}')
+
+brightnessctl -q -d "$dev" set "$raw"
+qs ipc call osd brightness "$pct" >/dev/null 2>&1 || true

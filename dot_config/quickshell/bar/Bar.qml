@@ -55,6 +55,7 @@ PanelWindow {
             // One wallpaper colour per chip; with fewer colours they repeat
             WeatherPill   { barWindow: bar; tint: Theme.chip3 }
             Connectivity  { barWindow: bar; tint: Theme.chip2 }
+            BatteryChip   { barWindow: bar; tint: low ? Theme.accentRed : Theme.chip1 }
             Clock         { barWindow: bar; tint: Theme.chip0 }
             DashboardPill { barWindow: bar; tint: Theme.chip1 }
         }

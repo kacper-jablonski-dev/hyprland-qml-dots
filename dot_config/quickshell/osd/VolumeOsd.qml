@@ -10,8 +10,8 @@ import "../utils"
 // Volume/brightness OSD: a small card at the bottom centre of the focused
 // monitor that shows the output level, "Microphone muted/on" or the screen
 // brightness for 1.5 s after a change. Event-driven, nothing polls: volume
-// and mic come from PipeWire; brightness from `qs ipc call osd brightness`,
-// which the Hyprland brightness keys run after brightnessctl.
+// and mic come from PipeWire; brightness from `qs ipc call osd brightness <percent>`,
+// sent by ~/.local/bin/brightness, which the Hyprland brightness keys run.
 PanelWindow {
     id: win
     screen: {
@@ -24,7 +24,7 @@ PanelWindow {
     readonly property int percent: sink?.audio ? Math.round(sink.audio.volume * 100) : 0
     readonly property bool muted: sink?.audio?.muted ?? false
 
-    // Screen brightness as brightnessctl -e4 sees it (perceived, not raw)
+    // Screen brightness, 0-100 over the range the panel reacts to
     property int brightness: 0
 
     // "volume", "mic" or "brightness": what the card shows
@@ -45,24 +45,9 @@ PanelWindow {
         shown = true
         hideTimer.restart()
     }
-    // brightnessctl -m: device,class,current,percent,max. Same device the keys
-    // just changed; inverse of its -e4 curve so 5% key steps read as 5%.
-    Process {
-        id: brightRead
-        command: ["brightnessctl", "-m", "-c", "backlight"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const f = text.trim().split("\n")[0].split(",")
-                const cur = Number(f[2]), max = Number(f[4])
-                if (!(max > 0)) return
-                win.brightness = Math.round(Math.pow(cur / max, 1 / 4) * 100)
-                win.show("brightness")
-            }
-        }
-    }
     IpcHandler {
         target: "osd"
-        function brightness(): void { brightRead.running = true }
+        function brightness(percent: int): void { win.brightness = percent; win.show("brightness") }
     }
 
     Timer { id: hideTimer; interval: 1500; onTriggered: win.shown = false }
