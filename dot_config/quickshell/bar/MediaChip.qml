@@ -3,15 +3,15 @@ import Quickshell
 import "../theme.js" as Theme
 import "../services" as Svc
 
-// Media on the right of the bar: play/pause, the track title, next. Shown while
-// something plays and for a few minutes after a pause (so it can be resumed).
-// Click the title: the media dropdown (MediaMenu.qml) under it.
+// Media on the right of the bar: just a note icon, shown while something plays
+// and for a few minutes after a pause (so it can be resumed).
+// Click: the small player (MediaMenu.qml) under it.
 Pill {
     id: pill
     opensPopup: true
     required property var barWindow
     readonly property var p: Svc.Media.current
-    padding: 6
+    padding: 7
     clickable: true
 
     // Linger after a pause, then hide
@@ -29,53 +29,20 @@ Pill {
     property bool open: false
     onVisibleChanged: if (!visible) open = false
 
-    Row {
-        spacing: 2
-
-        component Btn: Item {
-            property string glyph
-            property bool ok: true
-            signal clicked()
-            width: 18; height: 22
-            opacity: ok ? 1 : 0.35
-            Text {
-                anchors.centerIn: parent
-                text: parent.glyph
-                font.family: Theme.iconFont; font.pixelSize: 13
-                color: btnMouse.containsMouse && parent.ok ? Theme.accent : pill.fg
-            }
-            MouseArea {
-                id: btnMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: if (parent.ok) parent.clicked()
-            }
-        }
-
-        Btn {
-            glyph: (pill.p?.isPlaying ?? false) ? "\u{F03E4}" : "\u{F040A}"
-            ok: pill.p?.canTogglePlaying ?? false
-            onClicked: pill.p.togglePlaying()
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, 170)
-            leftPadding: 3; rightPadding: 3
-            text: pill.p?.trackTitle ?? ""
-            elide: Text.ElideRight
-            font.family: Theme.textFont; font.pixelSize: 12
-            color: pill.fg
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: pill.open = !pill.open
-            }
-        }
-        Btn {
-            glyph: "\u{F04AD}"
-            ok: pill.p?.canGoNext ?? false
-            onClicked: pill.p.next()
-        }
+    // Accent while playing, dim while paused
+    Text {
+        text: "\u{F075A}"
+        font.family: Theme.iconFont; font.pixelSize: 14
+        color: Svc.Media.playing ? Theme.accent : pill.fgDim
+    }
+    // Direct child, so Pill moves it onto the whole chip
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onPressed: pill.pressed = true
+        onReleased: pill.pressed = false
+        onCanceled: pill.pressed = false
+        onClicked: pill.open = !pill.open
     }
 
     Loader {
