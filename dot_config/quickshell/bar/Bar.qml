@@ -49,7 +49,7 @@ PanelWindow {
             spacing: 6
             RecordingPill {}
             TimerChip {}
-            Tray {}
+            Tray          { barWindow: bar }
             DrivesChip    { barWindow: bar }
             MediaChip     { barWindow: bar }
             // One wallpaper colour per chip; with fewer colours they repeat
