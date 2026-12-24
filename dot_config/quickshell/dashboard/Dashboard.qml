@@ -12,7 +12,7 @@ import "../calendar"
 
 // The dashboard: a wide drawer hanging from the top edge of the screen, centred
 // (outline from quickshell-dots by Juliuszjk), opened by the bell pill or Super+N.
-//   header:  date and uptime · tabs · lock / log out / restart / power off (the last
+//   header:  date and uptime · tabs · pin / lock / log out / restart / power off (the last
 //            three ask twice)
 //   tabs:    Home (left: toggles, sliders, devices, notifications; right: month
 //            calendar with the day's events) · Media
@@ -27,7 +27,7 @@ import "../calendar"
 //   history: notifications grouped by day (Today / Yesterday open, older folded;
 //            click a day to fold it), × on a day clears it, × on one removes it,
 //            "Clear" all; saved across logouts (services/Notifications.qml)
-// Clicking outside or Esc closes it. Opening it marks notifications as read.
+// Clicking outside or Esc closes it, unless pinned. Opening it marks notifications as read.
 PanelWindow {
     id: win
     required property var barWindow
@@ -167,6 +167,12 @@ PanelWindow {
                 Row {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 6
+                    // Pin: stays open while you click elsewhere
+                    PowerButton {
+                        icon: Svc.Dashboard.pinned ? "\u{F0403}" : "\u{F0931}"
+                        on: Svc.Dashboard.pinned
+                        onActivated: Svc.Dashboard.pinned = !Svc.Dashboard.pinned
+                    }
                     PowerButton { icon: "\u{F033E}"; onActivated: Svc.Dashboard.lock() }
                     PowerButton { icon: "\u{F0343}"; confirm: true; onActivated: Svc.Dashboard.logout() }
                     PowerButton { icon: "\u{F0709}"; confirm: true; onActivated: Svc.Dashboard.reboot() }

@@ -19,6 +19,10 @@ Singleton {
 
     // Screen name the dashboard is open on, "" when closed
     property string openOn: ""
+    // Pinned (header button): close() does nothing, so clicks elsewhere, Esc and
+    // actions inside leave it open. The bell and Super+N still close it, which unpins
+    property bool pinned: false
+    onOpenOnChanged: if (openOn === "") pinned = false
     property alias caffeine: state.caffeine
     property alias nightLight: state.nightLight
     readonly property int nightTemp: 4500
@@ -33,7 +37,7 @@ Singleton {
     function toggle(screenName) {
         openOn = openOn === screenName ? "" : screenName
     }
-    function close() { openOn = "" }
+    function close() { if (!pinned) openOn = "" }
     // Open on a tab (the weather pill, IPC); on that tab already: close
     function openTab(name, screenName) {
         if (openOn === screenName && tab === name) { openOn = ""; return }
