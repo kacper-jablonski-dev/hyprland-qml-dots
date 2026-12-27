@@ -6,7 +6,8 @@ import "../theme.js" as Theme
 // scroll), the percentage. Capped at 100 %.
 Item {
     id: root
-    required property var node          // PwNode (sink or source)
+    required property var node          // PwNode (sink, source or an app's stream)
+    signal rightClicked()
     property string icon
     property string mutedIcon
     readonly property var audio: node?.audio ?? null
@@ -67,8 +68,9 @@ Item {
             id: drag
             anchors.fill: parent
             hoverEnabled: true
-            onPressed: e => root.set(e.x / width)
-            onPositionChanged: e => { if (pressed) root.set(e.x / width) }
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: e => { if (e.button === Qt.RightButton) root.rightClicked(); else root.set(e.x / width) }
+            onPositionChanged: e => { if (e.buttons & Qt.LeftButton) root.set(e.x / width) }
             onWheel: w => root.set(root.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))
         }
     }

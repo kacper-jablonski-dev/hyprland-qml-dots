@@ -41,6 +41,8 @@ kdeconnect
 # Yazi and its previewers
 yazi
 ffmpeg
+ffmpegthumbnailer
+mpv
 7zip
 jq
 poppler

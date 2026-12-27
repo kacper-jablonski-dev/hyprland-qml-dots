@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # record region|screen|stop|toggle
-#   region  select an area (slurp) and record it
+#   region  record an area: WxH+X+Y as the second argument, else select it (slurp)
 #   screen  record the focused monitor
 #   stop    stop and save the running recording
 #   toggle  stop if recording, else record a region
@@ -58,7 +58,8 @@ case "${1:-toggle}" in
         start -w "$mon" ;;
     region)
         running && exit 0
-        geom=$(slurp -f "%wx%h+%x+%y") || exit 0     # Esc cancels
+        geom=${2:-}                   # given by the area picker (capture record)
+        [[ -n "$geom" ]] || geom=$(slurp -f "%wx%h+%x+%y") || exit 0     # Esc cancels
         start -w region -region "$geom" ;;
     *) echo "usage: record region|screen|stop|toggle" >&2; exit 2 ;;
 esac

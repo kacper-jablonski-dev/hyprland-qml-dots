@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 # ocr: select a screen area, read its text (tesseract, Polish + English) and
 # copy it to the clipboard. A notification shows the start of what was read.
-# Esc while selecting cancels. Bound to Super+Shift+T in hyprland.lua.
+# Esc while selecting cancels. --image FILE reads a picture instead: that is how
+# `capture text` (Super+Shift+T, the frozen area picker) calls it.
 set -euo pipefail
 
-geom=$(slurp) || exit 0
+if [[ "${1:-}" == --image ]]; then
+    shot() { cat -- "$image"; }
+    image=$2
+else
+    geom=$(slurp) || exit 0
+    shot() { grim -g "$geom" -; }
+fi
 
 # 2x upscale in grey: screen text is small for tesseract, this reads much better
-text=$(grim -g "$geom" - \
+text=$(shot \
     | magick - -colorspace Gray -resize 200% png:- \
     | tesseract - - -l pol+eng 2>/dev/null \
     | sed -e 's/[[:space:]]*$//' -e '/./,$!d' \

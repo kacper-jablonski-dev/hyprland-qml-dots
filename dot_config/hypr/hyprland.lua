@@ -230,6 +230,36 @@ hl.config({
     },
 })
 
+-- Tabbed windows (groups): several windows share one tile, with a tab strip on
+-- top. Flat like the bar: current tab = accent fill, the others grey.
+hl.config({
+    group = {
+        col = {
+            border_active   = wal.active_border,
+            border_inactive = wal.inactive_border,
+        },
+        groupbar = {
+            enabled             = true,
+            render_titles       = true,
+            font_family         = "JetBrainsMono Nerd Font",
+            font_size           = 11,
+            height              = 22,
+            gradients           = true,   -- fill the whole tab, not just a line
+            gradient_rounding   = 0,
+            rounding            = 0,
+            indicator_height    = 0,
+            gaps_in             = 2,
+            gaps_out            = 0,
+            text_color          = "rgb(16181c)",
+            text_color_inactive = "rgb(d6d9de)",
+            col = {
+                active   = wal.active_border,
+                inactive = "rgb(2a2e35)",
+            },
+        },
+    },
+})
+
 ----------------
 ----  MISC  ----
 ----------------
@@ -308,17 +338,17 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { descript
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: fullscreen" })
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal = 2, client = 0, action = "toggle" }), { description = "Windows: fake fullscreen (fills the screen, app doesn't know)" })  -- fake fullscreen: whole screen, app keeps its windowed UI
 hl.bind(mainMod .. " + Space", hl.dsp.global("quickshell:halogen"), { description = "Shell: Halogen launcher" })  -- Halogen launcher (Quickshell)
-hl.bind("Print",               hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"), { description = "Tools: screenshot of an area" })
+hl.bind("Print",               hl.dsp.exec_cmd("~/.local/bin/capture shot"), { description = "Tools: screenshot of an area" })
 hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"), { description = "Tools: screenshot of the screen" })
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"), { description = "Tools: screenshot of an area, annotate" })
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/capture edit"), { description = "Tools: screenshot of an area, annotate" })
 -- Same, for keyboards without a Print key (Keychron K1 Max)
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"), { description = "Tools: screenshot of an area" })
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh edit"), { description = "Tools: screenshot of an area, annotate" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/capture shot"), { description = "Tools: screenshot of an area" })
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/.local/bin/capture edit"), { description = "Tools: screenshot of an area, annotate" })
 hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("~/.local/bin/screenshot.sh screen"), { description = "Tools: screenshot of the screen" })
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/ocr"), { description = "Tools: OCR, area → text in the clipboard" })  -- OCR: area → text in the clipboard
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/capture text"), { description = "Tools: OCR, area → text in the clipboard" })  -- OCR: area → text in the clipboard
 hl.bind(mainMod .. " + ALT + T",   hl.dsp.exec_cmd("~/.local/bin/translate"), { description = "Tools: translate highlighted text (pl ↔ en)" })  -- translate highlighted text (pl ↔ en)
-hl.bind(mainMod .. " + CTRL + T",  hl.dsp.exec_cmd("~/.local/bin/translate --ocr"), { description = "Tools: translate a screen area" })  -- translate a screen area
-hl.bind(mainMod .. " + R",          hl.dsp.exec_cmd("~/.local/bin/record toggle"), { description = "Tools: record an area (again: stop)" })  -- record an area / stop
+hl.bind(mainMod .. " + CTRL + T",  hl.dsp.exec_cmd("~/.local/bin/capture translate"), { description = "Tools: translate a screen area" })  -- translate a screen area
+hl.bind(mainMod .. " + R",          hl.dsp.exec_cmd("~/.local/bin/capture record"), { description = "Tools: record an area (again: stop)" })  -- record an area / stop
 hl.bind(mainMod .. " + CTRL + R",   hl.dsp.exec_cmd("~/.local/bin/record screen"), { description = "Tools: record the screen" })  -- record the focused monitor
 hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd("~/.local/bin/colorpick"), { description = "Tools: colour picker → clipboard" })  -- colour picker → clipboard
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "Apps: file manager (Dolphin)" })
@@ -347,6 +377,20 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { descript
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }), { description = "Windows: focus up" })
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }), { description = "Windows: focus down" })
 
+-- Tabbed windows (groups)
+hl.bind(mainMod .. " + G",           hl.dsp.group.toggle(), { description = "Windows: tabs, make this window a tab group / split it up" })
+hl.bind(mainMod .. " + ALT + left",  hl.dsp.group.prev(),   { description = "Windows: tabs, previous tab" })
+hl.bind(mainMod .. " + ALT + right", hl.dsp.group.next(),   { description = "Windows: tabs, next tab" })
+-- In a group: take the window out on that side. Otherwise: into the group there.
+for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    local into = hl.dsp.window.move({ into_group = dir })
+    local out  = hl.dsp.window.move({ out_of_group = dir })
+    hl.bind(mainMod .. " + ALT + SHIFT + " .. dir, function()
+        local w = hl.get_active_window()
+        if w then hl.dispatch(w.group and out or into) end
+    end, { description = "Windows: tabs, move window into the group / out of it, " .. dir })
+end
+
 -- Switch workspaces with mainMod + [1-9]; move the active window with mainMod + SHIFT + [1-9].
 -- Nine workspaces: on the desktop blocks of three per monitor (hosts/desktop.lua).
 for i = 1, 9 do
@@ -355,6 +399,9 @@ for i = 1, 9 do
 end
 
 -- Example special workspace (scratchpad)
+-- The current workspace's number again = back to the previous one (like Sway)
+hl.config({ binds = { workspace_back_and_forth = true } })
+
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"), { description = "Workspaces: show / hide the scratchpad" })
 hl.bind(mainMod .. " + ALT + S",   hl.dsp.window.move({ workspace = "special:magic" }), { description = "Workspaces: move window to the scratchpad" })
 

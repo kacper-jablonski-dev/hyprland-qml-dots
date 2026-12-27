@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# translate [--ocr]
+# translate [--ocr | --image FILE]
 #   highlighted text (primary selection) → translation in a notification and
 #   in the clipboard. --ocr: select a screen area and translate its text.
 # English goes to Polish, every other language to English. Uses translate-shell
@@ -9,9 +9,15 @@ set -euo pipefail
 notify() { notify-send -a "Translate" -i accessories-dictionary "$@"; }
 escape() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 
-if [[ "${1:-}" == --ocr ]]; then
-    geom=$(slurp) || exit 0
-    text=$(grim -g "$geom" - | magick - -colorspace Gray -resize 200% png:- \
+if [[ "${1:-}" == --ocr || "${1:-}" == --image ]]; then
+    if [[ "$1" == --image ]]; then
+        image=$2
+        shot() { cat -- "$image"; }
+    else
+        geom=$(slurp) || exit 0
+        shot() { grim -g "$geom" -; }
+    fi
+    text=$(shot | magick - -colorspace Gray -resize 200% png:- \
         | tesseract - - -l pol+eng 2>/dev/null | tr -s '\n' ' ')
 else
     text=$(wl-paste --primary --no-newline 2>/dev/null || true)

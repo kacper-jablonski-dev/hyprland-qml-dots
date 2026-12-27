@@ -9,6 +9,7 @@ import "wallpaper"
 import "notifications"
 import "osd"
 import "sharepicker"
+import "areapicker"
 import "halogen"
 import "calendar/menu" as CalendarWindow
 import "settings" as Settings
@@ -32,6 +33,11 @@ ShellRoot {
     Popups {}
     VolumeOsd {}
     Toast {}
+    // Ringing alarms; also starts the Alarms service with the shell
+    LazyLoader {
+        active: Svc.Alarms.ringing.length > 0
+        AlarmCard {}
+    }
 
     // Non-consuming Hyprland binds on Caps_Lock / Num_Lock; the toast reads the LEDs
     GlobalShortcut {
@@ -44,6 +50,13 @@ ShellRoot {
     LazyLoader {
         active: Svc.SharePicker.open
         SharePicker {}
+    }
+
+    // Frozen-screen area picker (~/.local/bin/capture): one window per monitor,
+    // only while open
+    Variants {
+        model: Svc.AreaPicker.open ? Quickshell.screens : []
+        PickerWindow {}
     }
 
     // Calendar window (Super+K): exists only while shown. Based on quickshell-dots

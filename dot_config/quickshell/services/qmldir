@@ -26,3 +26,6 @@ singleton TrayHidden 1.0 TrayHidden.qml
 singleton Timers 1.0 Timers.qml
 singleton Monitors 1.0 Monitors.qml
 singleton Power 1.0 Power.qml
+singleton AreaPicker 1.0 AreaPicker.qml
+singleton Alarms 1.0 Alarms.qml
+singleton Stopwatch 1.0 Stopwatch.qml

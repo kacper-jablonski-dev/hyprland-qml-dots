@@ -49,6 +49,7 @@ PanelWindow {
             spacing: 6
             RecordingPill {}
             TimerChip {}
+            StopwatchChip {}
             Tray          { barWindow: bar }
             DrivesChip    { barWindow: bar }
             MediaChip     { barWindow: bar }

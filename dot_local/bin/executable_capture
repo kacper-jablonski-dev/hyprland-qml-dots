@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# capture shot|edit|text|translate|record
+#   Freeze every monitor and open the shell's area picker (Quickshell,
+#   areapicker/) with that action preselected; run again while open = cancel.
+#   record while a recording runs = stop it.
+#   If the shell isn't running, the old slurp way is used instead.
+# capture run <action> <WxH+X+Y>
+#   Called by the picker: cut that area (layout coordinates, may cross monitors)
+#   out of the frozen frames and act.
+# capture clean     drop the frozen frames
+# The idea and parts come from quickshell-dots by Juliuszjk (AGPL-3.0).
+set -euo pipefail
+
+bin="$HOME/.local/bin"
+frames="${XDG_RUNTIME_DIR:-/tmp}/capture"
+
+fallback() {
+    case "$1" in
+        shot)      exec "$bin/screenshot.sh" region ;;
+        edit)      exec "$bin/screenshot.sh" edit ;;
+        text)      exec "$bin/ocr" ;;
+        translate) exec "$bin/translate" --ocr ;;
+        record)    exec "$bin/record" region ;;
+    esac
+}
+
+recording() {
+    local pid="${XDG_RUNTIME_DIR:-/tmp}/record.pid"
+    [[ -f "$pid" ]] && kill -0 "$(<"$pid")" 2>/dev/null
+}
+
+case "${1:-shot}" in
+    clean) rm -rf "$frames" ;;
+
+    run)
+        action=$2 geom=$3
+        if [[ "$action" == record ]]; then
+            rm -rf "$frames"
+            sleep 0.25                      # let the picker leave the screen first
+            exec "$bin/record" region "$geom"
+        fi
+        crop=$(mktemp --suffix=.png "${XDG_RUNTIME_DIR:-/tmp}/capture-XXXXXX")
+        trap 'rm -f "$crop"' EXIT
+        # One line per monitor under the area: name, the part of its frame
+        # (pixels), and size and place in the result. The result has the highest
+        # scale among those monitors
+        IFS='x+' read -r w h x y <<<"$geom"
+        parts=$(hyprctl monitors -j | jq -r --argjson w "$w" --argjson h "$h" --argjson x "$x" --argjson y "$y" '
+            [ .[] | (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end) as $s
+              | { name, k: .scale, mx: .x, my: .y,
+                  x0: ([$x, .x] | max), y0: ([$y, .y] | max),
+                  x1: ([$x + $w, .x + $s[0] / .scale] | min), y1: ([$y + $h, .y + $s[1] / .scale] | min) }
+              | select(.x1 > .x0 and .y1 > .y0) ]
+            | (map(.k) | max) as $K
+            | .[] | [ .name, (.x0 - .mx) * .k, (.y0 - .my) * .k, (.x1 - .x0) * .k, (.y1 - .y0) * .k,
+                      (.x1 - .x0) * $K, (.y1 - .y0) * $K, (.x0 - $x) * $K, (.y0 - $y) * $K, $w * $K, $h * $K ]
+            | map(if type == "number" then round else . end) | @tsv')
+        layers=() size=
+        while IFS=$'\t' read -r name cx cy cw ch rw rh dx dy tw th; do
+            [[ -n "$name" ]] || continue
+            layers+=( "(" "$frames/$name.ppm" -crop "${cw}x${ch}+${cx}+${cy}" +repage )
+            [[ "$cw $ch" == "$rw $rh" ]] || layers+=( -resize "${rw}x${rh}!" )
+            layers+=( ")" -geometry "+${dx}+${dy}" -composite )
+            size="${tw}x${th}" w=$tw h=$th
+        done <<<"$parts"
+        if [[ -z "$size" ]] || ! magick -size "$size" xc:black "${layers[@]}" -depth 8 "$crop"; then
+            notify-send -a "Screenshot" -u critical "Screenshot failed" "Couldn't cut out the area."
+            exit 1
+        fi
+        rm -rf "$frames"
+        dir="$HOME/Pictures/Screenshots"
+        file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+        case "$action" in
+            shot)
+                mkdir -p "$dir"
+                cp "$crop" "$file"
+                chmod 644 "$file"
+                wl-copy --type image/png < "$file"
+                qs ipc call toasts post $'\U000F0E51' "Screenshot" "${w} × ${h} · copied and saved" >/dev/null 2>&1 || true ;;
+            edit)
+                mkdir -p "$dir"
+                satty --filename "$crop" --output-filename "$file" --copy-command wl-copy ;;
+            text)      "$bin/ocr" --image "$crop" ;;
+            translate) "$bin/translate" --image "$crop" ;;
+        esac ;;
+
+    shot|edit|text|translate|record)
+        action=${1:-shot}
+        if [[ "$action" == record ]] && recording; then exec "$bin/record" stop; fi
+        # Already open: the second press cancels
+        if [[ "$(qs ipc call areapicker isOpen 2>/dev/null || true)" == true ]]; then
+            exec qs ipc call areapicker close
+        fi
+        mkdir -p "$frames"
+        pids=()
+        while read -r name; do
+            grim -t ppm -o "$name" "$frames/$name.ppm" & pids+=($!)
+        done < <(hyprctl monitors -j | jq -r '.[] | select(.dpmsStatus) | .name')
+        ok=1
+        for p in "${pids[@]}"; do wait "$p" || ok=0; done
+        if [[ $ok == 0 || ${#pids[@]} == 0 ]] || ! qs ipc call areapicker open "$action" >/dev/null 2>&1; then
+            rm -rf "$frames"
+            fallback "$action"
+        fi ;;
+
+    *) echo "usage: capture shot|edit|text|translate|record" >&2; exit 2 ;;
+esac

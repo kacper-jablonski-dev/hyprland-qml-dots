@@ -7,6 +7,7 @@ import "../theme.js" as Theme
 import "../services" as Svc
 import "system"
 import "media"
+import "tools"
 import "weather"
 import "../calendar"
 
@@ -16,7 +17,8 @@ import "../calendar"
 //            three ask twice)
 //   tabs:    Home (left: toggles, sliders, devices, notifications; right: month
 //            calendar with the day's events) · Media
-//            (player left, lyrics right) · System (CPU, GPU, memory, disk, network) ·
+//            (player left, lyrics right) · Tools (captures, recent screenshots and
+//            recordings, sound devices and app volumes) · System (CPU, GPU, memory, disk, network) ·
 //            Weather (now, next 24 h, 5-day curve);
 //            Tab / Shift+Tab switch
 //   toggles: do not disturb, caffeine (no lock or screen-off), game mode, night light, mic
@@ -47,7 +49,7 @@ PanelWindow {
     WlrLayershell.namespace: "shell-dashboard"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-    readonly property var tabs: ["home", "media", "system", "weather"]
+    readonly property var tabs: ["home", "media", "tools", "system", "weather"]
     // Notification days the user folded / unfolded (day key → folded), this session
     property var foldState: ({})
     function cycleTab(d) {
@@ -146,11 +148,11 @@ PanelWindow {
                     anchors.centerIn: parent
                     spacing: 6
                     Repeater {
-                        model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "media", name: "Media", icon: "\u{F075A}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }, { id: "weather", name: "Weather", icon: "\u{F0590}" }]
+                        model: [{ id: "home", name: "Home", icon: "\u{F02DC}" }, { id: "media", name: "Media", icon: "\u{F075A}" }, { id: "tools", name: "Tools", icon: "\u{F0493}" }, { id: "system", name: "System", icon: "\u{F0EE0}" }, { id: "weather", name: "Weather", icon: "\u{F0590}" }]
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool on: Svc.Dashboard.tab === modelData.id
-                            width: 96
+                            width: 88
                             height: 26
                             radius: Theme.radiusInner
                             color: on ? Theme.accent : (tabMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
@@ -186,6 +188,14 @@ PanelWindow {
                 active: win.visible && Svc.Dashboard.tab === "media"
                 visible: active
                 sourceComponent: MediaPage { width: parent?.width ?? 0 }
+            }
+
+            // Tools tab: exists only while shown
+            Loader {
+                width: parent.width
+                active: win.visible && Svc.Dashboard.tab === "tools"
+                visible: active
+                sourceComponent: ToolsPage { width: parent?.width ?? 0 }
             }
 
             // System tab: exists (and polls) only while shown
@@ -298,8 +308,9 @@ PanelWindow {
                     Column {
                         width: parent.width
                         spacing: 6
-                        VolumeSlider { node: win.sink; icon: "\u{F057E}"; mutedIcon: "\u{F0581}" }
-                        VolumeSlider { node: win.source; icon: "\u{F036C}"; mutedIcon: "\u{F036D}" }
+                        // Right click: volume per app and device choice (Tools tab)
+                        VolumeSlider { node: win.sink; icon: "\u{F057E}"; mutedIcon: "\u{F0581}"; onRightClicked: Svc.Dashboard.tab = "tools" }
+                        VolumeSlider { node: win.source; icon: "\u{F036C}"; mutedIcon: "\u{F036D}"; onRightClicked: Svc.Dashboard.tab = "tools" }
                     }
 
                     // KDE Connect devices (only when there are any)

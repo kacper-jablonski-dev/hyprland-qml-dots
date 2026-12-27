@@ -11,7 +11,7 @@ import "../services" as Svc
 // open starts clean.
 // Modes: All, Apps (/a ), Windows (/w ), Clipboard (/c  or "clipboard "),
 // Emoji (/e  or "emoji "), Web (?), SSH (/s  or "ssh "), Timers (/t  or
-// "timer "), Keys (/k  or "keys ", Super+/: every Hyprland shortcut).
+// "timer ", "alarm ", "stopwatch "), Keys (/k  or "keys ", Super+/: every Hyprland shortcut).
 // "x/" works like "/x ". "/h", "h/" or "help" lists all of them (Enter switches). Tab / Shift+Tab cycle them, Backspace on
 // an empty field goes back to All. All also lists power actions and tools
 // ("System"), SSH hosts from ~/.ssh/config, a few emoji and a web search row
@@ -81,11 +81,15 @@ PanelWindow {
     // Time left in the timer list counts down while it is shown
     Timer {
         interval: 1000; repeat: true
-        running: win.mode === "t" && Svc.Timers.list.length > 0
+        running: win.mode === "t" && (Svc.Timers.list.length > 0 || Svc.Stopwatch.running)
         onTriggered: win.refresh(true)
     }
     Connections {
         target: Svc.Timers
+        function onListChanged() { if (win.mode === "t") win.refresh(true) }
+    }
+    Connections {
+        target: Svc.Alarms
         function onListChanged() { if (win.mode === "t") win.refresh(true) }
     }
     Emoji { id: emoji }
@@ -155,10 +159,11 @@ PanelWindow {
         if (mode === "") {
             // Prefixes: "/a x", "a/x", "/w", "/c", "/e", "/s", "/t", "/k",
             // "clipboard x", "emoji x", "ssh x", "timer x", "keys x", "?x"
-            const m = t.match(/^(?:\/([awcestk])\s|([awcestk])\/|(clipboard|emoji|ssh|timers?|keys)\s|(\?)\s?)(.*)$/)
+            const m = t.match(/^(?:\/([awcestk])\s|([awcestk])\/|(clipboard|emoji|ssh|timers?|alarms?|stopwatch|keys)\s|(\?)\s?)(.*)$/)
             if (m) {
-                const rest = m[5]
-                const words = { clipboard: "c", emoji: "e", ssh: "s", timer: "t", timers: "t", keys: "k" }
+                // "alarm 7" keeps its word: without it that would be 7 minutes
+                const rest = /^(alarm|stopwatch)/.test(m[3] ?? "") ? t : m[5]
+                const words = { clipboard: "c", emoji: "e", ssh: "s", timer: "t", timers: "t", alarm: "t", alarms: "t", stopwatch: "t", keys: "k" }
                 mode = m[3] ? words[m[3]] : (m[1] || m[2] || m[4])
                 Qt.callLater(() => { field.text = rest })
                 return
@@ -202,7 +207,7 @@ PanelWindow {
         e: ["e/  ·  emoji ", "emoji, Enter copies"],
         "?": ["?", "web search; an address opens directly"],
         s: ["s/  ·  ssh ", "hosts from ~/.ssh/config, or user@host"],
-        t: ["t/  ·  timer ", "10m tea · 1h30m · 14:30 meeting; Enter on one cancels"],
+        t: ["t/  ·  timer  ·  alarm ", "10m tea · 14:30 call · 7:00 mon-fri wake up · stopwatch"],
         k: ["k/  ·  keys  ·  Super+/", "every keyboard shortcut, searchable"]
     })
     function helpRows() {
@@ -258,6 +263,14 @@ PanelWindow {
             // Stays open: the list shows what is left
             Svc.Timers.cancel(Number(action))
             return
+        case "alarm_add":
+            if (!Svc.Alarms.addText(action)) return
+            break
+        case "alarm_stop": Svc.Alarms.stop(Number(action.slice(1))); break
+        case "alarm_toggle":
+            Svc.Alarms.toggle(Number(action.slice(1)))
+            return
+        case "stopwatch": Svc.Stopwatch.toggle(); break
         case "hint": return
         case "goto_mode":
             mode = action
@@ -281,6 +294,8 @@ PanelWindow {
     function removeSelected() {
         if (selected >= results.count) return
         const r = results.get(selected)
+        if (r.kind === "alarm_toggle") { Svc.Alarms.remove(Number(r.action.slice(1))); return }
+        if (r.kind === "stopwatch") { Svc.Stopwatch.reset(); refresh(true); return }
         if (!r.kind.startsWith("clip_") || !clipLoader.item) return
         clipLoader.item.remove(r.action)
         refresh(true)
