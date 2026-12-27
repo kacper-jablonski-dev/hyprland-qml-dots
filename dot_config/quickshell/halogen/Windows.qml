@@ -46,11 +46,9 @@ Item {
         })
     }
 
-    function focus(address, workspaceName) {
-        // Leave an open scratchpad first, unless the window lives in it
-        const special = Hyprland.focusedMonitor?.lastIpcObject?.specialWorkspace?.name ?? ""
-        if (special && special !== workspaceName)
-            Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${special.slice(8)}")`)
-        Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${address}" })`)
+    // Runs once Halogen has closed: see Svc.Halogen.focusAfterClose
+    // (not named "focus": that is a built-in property of Item)
+    function focusWindow(address, workspaceName) {
+        Svc.Halogen.focusAfterClose(address, workspaceName)
     }
 }

@@ -236,7 +236,7 @@ PanelWindow {
         const kind = r.kind, action = r.action, extra = r.extra
         switch (kind) {
         case "app":    apps.launch(action); break
-        case "window": wins.focus(action, extra); break
+        case "window": wins.focusWindow(action, extra); break
         case "calc":
             Quickshell.execDetached(["wl-copy", "--", action])
             Quickshell.execDetached(["notify-send", "-a", "Halogen", "-t", "1500", "Copied", action])

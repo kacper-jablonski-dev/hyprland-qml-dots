@@ -36,6 +36,29 @@ Singleton {
     }
     function close() { open = false }
 
+    // Hyprland refuses to focus a window (and so to switch workspace) while a
+    // layer has exclusive keyboard focus, so a picked window waits here until
+    // Halogen's layer is really gone.
+    property var pendingFocus: null
+    function focusAfterClose(address, workspaceName) {
+        pendingFocus = { address: address, workspace: workspaceName }
+    }
+    onOpenChanged: if (open) pendingFocus = null
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name !== "closelayer" || event.data !== "shell-halogen" || !root.pendingFocus) return
+            const p = root.pendingFocus
+            root.pendingFocus = null
+            // Leave an open scratchpad first, unless the window lives in it
+            const special = Hyprland.focusedMonitor?.lastIpcObject?.specialWorkspace?.name ?? ""
+            if (special && special !== p.workspace)
+                Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${special.slice(8)}")`)
+            Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${p.address}" })`)
+        }
+    }
+
     GlobalShortcut {
         name: "halogen"
         description: "Open or close Halogen"
