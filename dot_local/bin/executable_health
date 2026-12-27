@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# health          what needs attention, one per line: kind <tab> title <tab> detail
+#                 (nothing = all fine). Read by the bar's health chip.
+#   disk    a drive over 90 % full
+#   unit    a failed service (detail: "system" or "user")
+#   pacnew  new default configs pacman left beside changed ones
+#   reboot  the running kernel was updated or removed
+# health merge    go through the .pacnew files (pacdiff, asks for the password)
+# health log <unit> <system|user>
+set -uo pipefail
+
+# Kept up to date by other tools, so their .pacnew files don't matter
+managed='^/etc/(pacman\.d/.*mirrorlist|resolv\.conf)\.pacnew$'
+
+case "${1:-check}" in
+    check)
+        df --output=source,pcent,avail,target -h -t btrfs -t ext4 -t xfs -t f2fs -t vfat 2>/dev/null | tail -n +2 \
+            | awk '!seen[$1]++ && $4 !~ "^/run/media/" && $2 + 0 >= 90 {
+                       src = $1; pct = $2; free = $3; $1 = $2 = $3 = ""; sub(/^ +/, "")
+                       printf "disk\t%s is %s full\t%s left\n", $0, pct, free }'
+        for scope in system user; do
+            systemctl "--$scope" list-units --failed --plain --no-legend 2>/dev/null \
+                | awk -v s="$scope" 'NF { printf "unit\t%s\t%s\n", $1, s }'
+        done
+        files=$(find /etc -name '*.pacnew' 2>/dev/null | grep -Ev "$managed" | sed 's|.*/||; s|\.pacnew$||' | sort)
+        if [[ -n "$files" ]]; then
+            n=$(wc -l <<<"$files")
+            printf 'pacnew\t%s config update%s to merge\t%s\n' "$n" "$([[ $n == 1 ]] || echo s)" "$(paste -sd, <<<"$files" | sed 's/,/, /g')"
+        fi
+        [[ -d "/usr/lib/modules/$(uname -r)" ]] || printf 'reboot\tRestart needed\tthe kernel was updated\n'
+        ;;
+    merge)
+        prog=vimdiff
+        command -v meld >/dev/null && prog=meld
+        echo "For each file: v = view and merge, s = skip, r = remove the new one (keep yours),"
+        echo "o = overwrite yours with the new one, q = quit."
+        echo "Careful with o on pacman.conf: it would drop your extra repos (CachyOS...)."
+        echo "Mirror lists and resolv.conf are managed for you: r is fine for those."
+        echo
+        DIFFPROG=$prog pacdiff -s
+        qs ipc call health refresh >/dev/null 2>&1
+        echo; read -rp "Done. Enter closes this window. " ;;
+    log)
+        if [[ "${3:-system}" == user ]]; then journalctl --user -u "$2" -b -e; else journalctl -u "$2" -b -e; fi ;;
+    *) echo "usage: health [merge | log <unit> <system|user>]" >&2; exit 2 ;;
+esac
+exit 0

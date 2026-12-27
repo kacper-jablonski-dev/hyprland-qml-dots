@@ -65,3 +65,6 @@ python-pillow
 qt6-5compat
 # Power profiles (Saver / Balanced / Performance on the dashboard), the same service KDE uses
 power-profiles-daemon
+# Health chip: merging .pacnew files
+pacman-contrib
+meld

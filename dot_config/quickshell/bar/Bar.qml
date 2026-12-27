@@ -50,6 +50,7 @@ PanelWindow {
             RecordingPill {}
             TimerChip {}
             StopwatchChip {}
+            HealthChip    { barWindow: bar }
             Tray          { barWindow: bar }
             DrivesChip    { barWindow: bar }
             MediaChip     { barWindow: bar }

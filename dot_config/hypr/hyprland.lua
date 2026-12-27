@@ -377,6 +377,14 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { descript
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }), { description = "Windows: focus up" })
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }), { description = "Windows: focus down" })
 
+-- Move the window (SHIFT) or its edge (CTRL, hold to repeat) with the arrow keys
+for dir, by in pairs({ left = { -40, 0 }, right = { 40, 0 }, up = { 0, -40 }, down = { 0, 40 } }) do
+    hl.bind(mainMod .. " + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }),
+        { description = "Windows: move " .. dir })
+    hl.bind(mainMod .. " + CTRL + " .. dir, hl.dsp.window.resize({ x = by[1], y = by[2], relative = true }),
+        { description = "Windows: resize " .. dir, repeating = true })
+end
+
 -- Tabbed windows (groups)
 hl.bind(mainMod .. " + G",           hl.dsp.group.toggle(), { description = "Windows: tabs, make this window a tab group / split it up" })
 hl.bind(mainMod .. " + ALT + left",  hl.dsp.group.prev(),   { description = "Windows: tabs, previous tab" })
